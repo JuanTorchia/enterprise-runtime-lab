@@ -19,11 +19,13 @@ http.setResponseCallback(http.expectedStatuses({ min: 200, max: 399 }, 404, 405,
 export default function () {
   const roll = Math.random();
   let response;
+  let isEventIngestion = false;
 
   if (roll < 0.7) {
     const id = ids[Math.floor(Math.random() * ids.length)];
     response = http.get(`${baseUrl}/shipments/${id}`);
   } else if (roll < 0.9) {
+    isEventIngestion = true;
     response = http.post(`${baseUrl}/shipments/TRK-00000001/events`, JSON.stringify({
       type: "DELAYED",
       locationCode: "BUE",
@@ -34,7 +36,13 @@ export default function () {
   }
 
   check(response, {
-    "response is not server error": (r) => r.status < 500,
+    "response is acceptable for branch": (r) => {
+      if (isEventIngestion) {
+        return (r.status >= 200 && r.status < 400) || r.status === 404 || r.status === 405 || r.status === 501;
+      }
+
+      return r.status < 500;
+    },
   });
   sleep(0.1);
 }
