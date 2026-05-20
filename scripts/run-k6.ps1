@@ -1,15 +1,26 @@
 param(
   [ValidateSet("read-tracking", "event-ingestion", "mixed-operational-day")]
   [string]$Scenario = "read-tracking",
-  [string]$BaseUrl = "http://localhost:8080"
+  [string]$BaseUrl = "http://localhost:8080",
+  [string]$SummaryPath = ""
 )
 
 $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $PSScriptRoot
 $script = Join-Path $root "shared\benchmark\k6\$Scenario.js"
 
+if ([string]::IsNullOrWhiteSpace($SummaryPath)) {
+  $SummaryPath = Join-Path $root "results\k6\$Scenario-summary.json"
+}
+
+$summaryDirectory = Split-Path -Parent $SummaryPath
+if (![string]::IsNullOrWhiteSpace($summaryDirectory)) {
+  New-Item -ItemType Directory -Force -Path $summaryDirectory | Out-Null
+}
+
 if (!(Get-Command k6 -ErrorAction SilentlyContinue)) {
   throw "k6 is not installed or not on PATH"
 }
 
-k6 run -e BASE_URL=$BaseUrl $script
+k6 run --summary-export $SummaryPath -e BASE_URL=$BaseUrl $script
+exit $LASTEXITCODE
