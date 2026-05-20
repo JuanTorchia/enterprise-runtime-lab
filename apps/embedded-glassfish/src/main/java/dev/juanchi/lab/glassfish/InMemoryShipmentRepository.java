@@ -1,11 +1,8 @@
 package dev.juanchi.lab.glassfish;
 
-import jakarta.enterprise.context.ApplicationScoped;
-
 import java.time.Instant;
 import java.util.Optional;
 
-@ApplicationScoped
 public class InMemoryShipmentRepository implements ShipmentRepository {
   private static final ShipmentDto TEST_SHIPMENT = new ShipmentDto(
     "TRK-00000001",
