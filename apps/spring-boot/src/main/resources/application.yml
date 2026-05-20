@@ -1,0 +1,16 @@
+server:
+  port: 8080
+spring:
+  application:
+    name: shipment-intelligence-spring-boot
+  datasource:
+    url: jdbc:postgresql://localhost:55432/shipments
+    username: shipments
+    password: shipments
+    hikari:
+      maximum-pool-size: 10
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
