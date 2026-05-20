@@ -35,7 +35,11 @@ Invoke-RestMethod http://localhost:8080/shipments/TRK-00000001
 .\scripts\run-k6.ps1 -Scenario read-tracking
 ```
 
-Note: `k6` must be installed and available in `PATH` before running benchmark scenarios.
+If `k6` is not installed locally, use Docker:
+
+```powershell
+.\scripts\run-k6.ps1 -Scenario read-tracking -BaseUrl http://host.docker.internal:8080 -SummaryPath shared\report\raw\spring-boot-read-tracking.json -UseDocker
+```
 
 ## Run Embedded GlassFish Baseline
 
@@ -48,10 +52,10 @@ In another terminal:
 
 ```powershell
 Invoke-RestMethod http://localhost:18081/shipments/TRK-00000002
-docker run --rm -i -v ${PWD}:/work -w /work grafana/k6 run -e BASE_URL=http://host.docker.internal:18081 shared/benchmark/k6/read-tracking.js
+.\scripts\run-k6.ps1 -Scenario read-tracking -BaseUrl http://host.docker.internal:18081 -SummaryPath shared\report\raw\embedded-glassfish-read-tracking.json -UseDocker
 ```
 
-The Embedded GlassFish runner uses `org.glassfish.main.extras:glassfish-embedded-all:8.0.2` and deploys the module WAR.
+The Embedded GlassFish runner uses `org.glassfish.main.extras:glassfish-embedded-all:8.0.2`, deploys the module WAR, and uses a HikariCP PostgreSQL pool so read benchmarks are not penalized by opening a database connection per request.
 
 ## Runtime Command Policy
 
