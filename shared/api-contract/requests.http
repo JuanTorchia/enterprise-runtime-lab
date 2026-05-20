@@ -1,0 +1,13 @@
+GET http://localhost:8080/health
+
+###
+
+GET http://localhost:8080/ready
+
+###
+
+GET http://localhost:8080/shipments/TRK-00000001
+
+###
+
+GET http://localhost:8080/operations/delayed-shipments

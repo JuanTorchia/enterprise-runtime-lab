@@ -1,0 +1,101 @@
+openapi: 3.1.0
+info:
+  title: Shipment Intelligence API
+  version: 0.1.0
+paths:
+  /health:
+    get:
+      responses:
+        "200":
+          description: Service health
+  /ready:
+    get:
+      responses:
+        "200":
+          description: Service readiness
+  /shipments/{trackingId}:
+    get:
+      parameters:
+        - name: trackingId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Shipment tracking detail
+        "404":
+          description: Shipment not found
+  /shipments:
+    post:
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateShipmentRequest"
+      responses:
+        "201":
+          description: Shipment created
+  /shipments/{trackingId}/events:
+    post:
+      parameters:
+        - name: trackingId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateShipmentEventRequest"
+      responses:
+        "202":
+          description: Event accepted
+        "404":
+          description: Shipment not found
+  /operations/delayed-shipments:
+    get:
+      responses:
+        "200":
+          description: Delayed shipments
+  /operations/route-delay-summary:
+    get:
+      responses:
+        "200":
+          description: Delay summary by route
+  /operations/customer-volume-summary:
+    get:
+      responses:
+        "200":
+          description: Shipment volume by customer
+components:
+  schemas:
+    CreateShipmentRequest:
+      type: object
+      required: [customerId, originCode, destinationCode, promisedDeliveryAt]
+      properties:
+        customerId:
+          type: string
+          format: uuid
+        originCode:
+          type: string
+        destinationCode:
+          type: string
+        promisedDeliveryAt:
+          type: string
+          format: date-time
+    CreateShipmentEventRequest:
+      type: object
+      required: [type, locationCode, occurredAt]
+      properties:
+        type:
+          type: string
+          enum: [RECEIVED, LOADED, DEPARTED, ARRIVED, CUSTOMS_HOLD, DELAYED, DELIVERED]
+        locationCode:
+          type: string
+        occurredAt:
+          type: string
+          format: date-time
