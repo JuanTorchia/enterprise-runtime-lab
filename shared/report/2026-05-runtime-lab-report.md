@@ -1,0 +1,71 @@
+# Enterprise Runtime Lab Report - May 2026
+
+## 1. Question
+
+In which operational situations is Embedded GlassFish a good decision compared with Spring Boot and Payara Micro for a modern Java enterprise API?
+
+## 2. Compared Scope
+
+Phase 1 compares:
+
+- Spring Boot
+- Embedded GlassFish
+- Payara Micro
+
+The shared application is `shipment-intelligence`: tracking reads, event ingestion, operational summaries, PostgreSQL persistence, health/readiness, and benchmark scripts.
+
+## 3. Methodology
+
+Every runtime must use:
+
+- the same PostgreSQL schema;
+- the same seed dataset;
+- the same HTTP contract;
+- the same k6 scenarios;
+- documented build and run commands.
+
+Results are invalid if a runtime implements a different behavior for the measured endpoint.
+
+## 4. Environment
+
+Record before each run:
+
+- OS:
+- CPU:
+- RAM:
+- Java version:
+- Docker version:
+- PostgreSQL image:
+- Runtime version:
+- Dataset:
+- Profile:
+
+Current workstation note: k6 is not installed in PATH, so benchmark results are pending.
+
+## 5. Raw Results
+
+| Runtime | Dataset | Scenario | p50 | p95 | p99 | Throughput | Error rate | RSS | Notes |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---|
+| Spring Boot | small | read-tracking | | | | | | | Initial baseline pending run |
+
+## 6. Implementation Friction
+
+| Runtime | Build friction | DB config | Health/readiness | Logs | Metrics | Debugging notes |
+|---|---|---|---|---|---|---|
+| Spring Boot | | | | | | |
+| Embedded GlassFish | | | | | | |
+| Payara Micro | | | | | | |
+
+## 7. Decision Matrix
+
+| Situation | Recommended runtime | Reason |
+|---|---|---|
+| Ecosystem and hiring matter most | Spring Boot | To be validated by implementation and operations notes |
+| Jakarta EE standard API is the priority | Embedded GlassFish | To be validated by implementation and operations notes |
+| Jakarta EE micro runtime with production-oriented features | Payara Micro | To be validated by implementation and operations notes |
+
+## 8. Limitations
+
+- Phase 1 is a modular monolith, not microservices.
+- Phase 1 does not test Kafka, PostGIS, native image, Kubernetes, or cloud autoscaling.
+- Results only apply to the tested dataset, machine, JVM, and configuration profile.
