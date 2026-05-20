@@ -1,5 +1,6 @@
 package dev.juanchi.lab.springboot;
 
+import java.util.List;
 import java.util.Map;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -9,9 +10,11 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 public class ShipmentController {
   private final ShipmentService service;
+  private final OperationsRepository operationsRepository;
 
-  public ShipmentController(ShipmentService service) {
+  public ShipmentController(ShipmentService service, OperationsRepository operationsRepository) {
     this.service = service;
+    this.operationsRepository = operationsRepository;
   }
 
   @GetMapping("/health")
@@ -32,17 +35,17 @@ public class ShipmentController {
   }
 
   @GetMapping("/operations/delayed-shipments")
-  public Object delayedShipments() {
-    return Map.of("status", "implemented-in-benchmark-slice");
+  public List<DelayedShipmentDto> delayedShipments() {
+    return operationsRepository.findDelayedShipments();
   }
 
   @GetMapping("/operations/route-delay-summary")
-  public Object routeDelaySummary() {
-    return Map.of("status", "implemented-in-benchmark-slice");
+  public List<RouteDelaySummaryDto> routeDelaySummary() {
+    return operationsRepository.summarizeRouteDelays();
   }
 
   @GetMapping("/operations/customer-volume-summary")
-  public Object customerVolumeSummary() {
-    return Map.of("status", "implemented-in-benchmark-slice");
+  public List<CustomerVolumeSummaryDto> customerVolumeSummary() {
+    return operationsRepository.summarizeCustomerVolume();
   }
 }
