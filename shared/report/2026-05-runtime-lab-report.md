@@ -26,6 +26,8 @@ Every runtime must use:
 
 Results are invalid if a runtime implements a different behavior for the measured endpoint.
 
+Startup measurement uses `scripts/measure-startup.ps1` to poll a runtime health/readiness URL until HTTP 200. The `readyAfterMs` value measures elapsed polling time from script invocation. It is not full process launch time unless the caller starts the process and invokes the probe immediately. For now, the caller must start each runtime separately before running the probe.
+
 ## 4. Environment
 
 Record before each run:
@@ -52,7 +54,7 @@ Current workstation note: k6 is not installed in PATH, so benchmark results are 
 
 | Runtime | Build friction | DB config | Health/readiness | Logs | Metrics | Debugging notes |
 |---|---|---|---|---|---|---|
-| Spring Boot | | | | | | |
+| Spring Boot | | | `/ready` endpoint available; startup probe polls it after caller starts runtime | | | Jar packaging and start commands must be validated before jar-based startup comparisons |
 | Embedded GlassFish | | | | | | |
 | Payara Micro | | | | | | |
 
@@ -69,3 +71,4 @@ Current workstation note: k6 is not installed in PATH, so benchmark results are 
 - Phase 1 is a modular monolith, not microservices.
 - Phase 1 does not test Kafka, PostGIS, native image, Kubernetes, or cloud autoscaling.
 - Results only apply to the tested dataset, machine, JVM, and configuration profile.
+- Jar-based startup comparisons are pending validation of each runtime's executable packaging and start command.
