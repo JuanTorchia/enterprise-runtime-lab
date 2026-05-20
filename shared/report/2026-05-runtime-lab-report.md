@@ -48,7 +48,8 @@ Current workstation note: k6 is not installed in PATH, so benchmark results are 
 
 | Runtime | Dataset | Scenario | p50 | p95 | p99 | Throughput | Error rate | RSS | Notes |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---|
-| Spring Boot | small | read-tracking | | | | | | | Initial baseline pending run |
+
+No result rows are recorded yet because k6 has not been run and raw output has not been preserved.
 
 ## 6. Implementation Friction
 
