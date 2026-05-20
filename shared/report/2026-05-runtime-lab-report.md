@@ -83,3 +83,26 @@ No runtime gets a result row until:
 - `/health`, `/ready`, and `/shipments/TRK-00000001` return successful responses;
 - the k6 scenario command is recorded;
 - raw output is preserved.
+
+## 10. Phase 1 Implementation Status
+
+- Shared schema: implemented
+- Small seed: implemented and validated with `scripts/init-db.ps1 -Dataset small`
+- Spring Boot tracking read: implemented
+- Spring Boot operations endpoints: implemented with DB-backed reads
+- Spring Boot k6 read workload: implemented, but k6 is not installed or run on the current workstation
+- Startup probe: implemented; it measures elapsed readiness polling time after the runtime is started by the caller
+- Embedded GlassFish resource slice: implemented, runtime launcher pending verification
+- Payara Micro resource slice: implemented, runtime launcher pending verification
+- Event ingestion workload: implemented, but persistence endpoint is not implemented
+- Event ingestion persistence: not included in first execution slice
+- Medium and large datasets: not included in first execution slice
+
+Full available validation on 2026-05-20 passed:
+
+- `scripts/init-db.ps1 -Dataset small`
+- `mvn test`
+
+## 11. Next Plan Recommendation
+
+Recommended next plan: verify the Embedded GlassFish runtime launcher and add the PostgreSQL-backed repository for that slice. This directly addresses the Ondro/GlassFish decision point before expanding benchmark coverage or implementing medium and large datasets.
