@@ -1,9 +1,11 @@
 package dev.juanchi.lab.springboot;
 
 import java.util.Optional;
+import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Repository;
 
 @Repository
+@Profile("test")
 public class InMemoryShipmentRepository implements ShipmentRepository {
   private static final ShipmentDto SHIPMENT = new ShipmentDto(
     "TRK-00000001",
