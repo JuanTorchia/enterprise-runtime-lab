@@ -30,4 +30,19 @@ public class ShipmentController {
       .map(ResponseEntity::ok)
       .orElseGet(() -> ResponseEntity.notFound().build());
   }
+
+  @GetMapping("/operations/delayed-shipments")
+  public Object delayedShipments() {
+    return Map.of("status", "implemented-in-benchmark-slice");
+  }
+
+  @GetMapping("/operations/route-delay-summary")
+  public Object routeDelaySummary() {
+    return Map.of("status", "implemented-in-benchmark-slice");
+  }
+
+  @GetMapping("/operations/customer-volume-summary")
+  public Object customerVolumeSummary() {
+    return Map.of("status", "implemented-in-benchmark-slice");
+  }
 }
