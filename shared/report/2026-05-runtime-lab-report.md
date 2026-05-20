@@ -72,3 +72,13 @@ Current workstation note: k6 is not installed in PATH, so benchmark results are 
 - Phase 1 does not test Kafka, PostGIS, native image, Kubernetes, or cloud autoscaling.
 - Results only apply to the tested dataset, machine, JVM, and configuration profile.
 - Jar-based startup comparisons are pending validation of each runtime's executable packaging and start command.
+
+## 9. Execution Policy
+
+No runtime gets a result row until:
+
+- its exact build command is committed;
+- its exact run command is committed;
+- `/health`, `/ready`, and `/shipments/TRK-00000001` return successful responses;
+- the k6 scenario command is recorded;
+- raw output is preserved.
