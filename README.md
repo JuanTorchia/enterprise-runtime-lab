@@ -21,6 +21,14 @@ docker compose up -d postgres
 
 The database listens on `localhost:55432` with database/user/password `shipments`.
 
+Available deterministic datasets:
+
+```powershell
+.\scripts\init-db.ps1 -Dataset small   # 3 shipments
+.\scripts\init-db.ps1 -Dataset medium  # 10,000 shipments
+.\scripts\init-db.ps1 -Dataset large   # 100,000 shipments
+```
+
 ## Run Spring Boot Baseline
 
 ```powershell
@@ -68,3 +76,12 @@ All three Phase 1 runtimes have executable baseline commands:
 ```
 
 Payara Micro uses `fish.payara.extras:payara-micro:7.2026.4`, deploys the module WAR at `/`, and uses a HikariCP PostgreSQL pool to keep the DB access model comparable with the other runtimes.
+
+For startup/RSS measurement, prepare artifacts once and run the packaged launcher:
+
+```powershell
+.\scripts\prepare-runtimes.ps1
+.\scripts\measure-runtime.ps1 -Runtime spring-boot -Port 18080 -Packaged
+.\scripts\measure-runtime.ps1 -Runtime embedded-glassfish -Port 18081 -Packaged
+.\scripts\measure-runtime.ps1 -Runtime payara-micro -Port 18082 -Packaged
+```

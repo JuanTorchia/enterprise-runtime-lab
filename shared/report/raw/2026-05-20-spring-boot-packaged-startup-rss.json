@@ -1,0 +1,10 @@
+{
+  "runtime": "spring-boot",
+  "port": 18080,
+  "healthUrl": "http://localhost:18080/ready",
+  "readyAfterMs": 9813.0,
+  "javaProcessCount": 1,
+  "rssMb": 203.0,
+  "measuredAt": "2026-05-20T20:36:26.4357757Z",
+  "note": "Uses prebuilt artifacts via scripts/run-packaged-app.ps1."
+}

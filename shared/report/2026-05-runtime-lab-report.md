@@ -26,7 +26,7 @@ Every runtime must use:
 
 Results are invalid if a runtime implements a different behavior for the measured endpoint.
 
-Startup measurement uses `scripts/measure-startup.ps1` to poll a runtime health/readiness URL until HTTP 200. The `readyAfterMs` value measures elapsed polling time from script invocation. It is not full process launch time unless the caller starts the process and invokes the probe immediately. For now, the caller must start each runtime separately before running the probe.
+Startup measurement uses `scripts/prepare-runtimes.ps1` once, then `scripts/measure-runtime.ps1 -Packaged` to launch the prebuilt artifact, poll `/ready`, capture Java RSS, and stop the process tree. The `readyAfterMs` value is elapsed time from packaged process launch to HTTP 200.
 
 ## 4. Environment
 
@@ -49,7 +49,7 @@ Current run, 2026-05-20:
 - Java used by Maven/runtime scripts: Eclipse Temurin 25.0.2
 - Docker: 29.4.0
 - PostgreSQL image: `postgres:16-alpine`
-- Dataset: `small`, 3 shipments
+- Datasets: `small`, 3 shipments; `medium`, 10,000 shipments; `large`, 100,000 shipments seed validated
 - k6 runner: Docker image `grafana/k6`
 - Execution shape: one runtime active at a time for recorded rows
 
@@ -63,35 +63,48 @@ Current run, 2026-05-20:
 | Spring Boot | small | mixed-operational-day | 4.89 ms | 20.58 ms | 65.20 ms | 91.59 req/s | 0.00% | n/a | Raw: `shared/report/raw/2026-05-20-spring-boot-mixed-operational-day.json` |
 | Embedded GlassFish | small | mixed-operational-day | 6.43 ms | 69.20 ms | 247.91 ms | 83.33 req/s | 0.00% | n/a | Raw: `shared/report/raw/2026-05-20-embedded-glassfish-mixed-operational-day.json` |
 | Payara Micro | small | mixed-operational-day | 3.59 ms | 10.80 ms | 26.64 ms | 94.59 req/s | 0.00% | n/a | Raw: `shared/report/raw/2026-05-20-payara-micro-mixed-operational-day.json` |
+| Spring Boot | medium | read-tracking | 4.88 ms | 22.60 ms | 102.03 ms | 89.61 req/s | 0.00% | n/a | Raw: `shared/report/raw/2026-05-20-spring-boot-medium-read-tracking.json` |
+| Embedded GlassFish | medium | read-tracking | 5.25 ms | 18.87 ms | 63.28 ms | 88.57 req/s | 0.00% | n/a | Raw: `shared/report/raw/2026-05-20-embedded-glassfish-medium-read-tracking.json` |
+| Payara Micro | medium | read-tracking | 5.54 ms | 27.04 ms | 76.57 ms | 86.85 req/s | 0.00% | n/a | Raw: `shared/report/raw/2026-05-20-payara-micro-medium-read-tracking.json` |
+| Spring Boot | medium | mixed-operational-day | 4.61 ms | 36.55 ms | 133.59 ms | 88.88 req/s | 0.00% | n/a | Raw: `shared/report/raw/2026-05-20-spring-boot-medium-mixed-operational-day.json` |
+| Embedded GlassFish | medium | mixed-operational-day | 4.57 ms | 34.17 ms | 82.24 ms | 90.10 req/s | 0.00% | n/a | Raw: `shared/report/raw/2026-05-20-embedded-glassfish-medium-mixed-operational-day.json` |
+| Payara Micro | medium | mixed-operational-day | 4.96 ms | 34.85 ms | 74.07 ms | 89.93 req/s | 0.00% | n/a | Raw: `shared/report/raw/2026-05-20-payara-micro-medium-mixed-operational-day.json` |
 
 The recorded rows were rerun after adding explicit `summaryTrendStats` to the k6 scenarios so p99 is preserved in raw JSON.
 
-## 6. Implementation Friction
+## 6. Startup and RSS
+
+| Runtime | Ready after | RSS | Java processes | Notes |
+|---|---:|---:|---:|---|
+| Spring Boot | 9,813 ms | 203.0 MB | 1 | Raw: `shared/report/raw/2026-05-20-spring-boot-packaged-startup-rss.json` |
+| Embedded GlassFish | 18,176 ms | 305.4 MB | 1 | Raw: `shared/report/raw/2026-05-20-embedded-glassfish-packaged-startup-rss.json` |
+| Payara Micro | 31,831 ms | 335.2 MB | 1 | Raw: `shared/report/raw/2026-05-20-payara-micro-packaged-startup-rss.json` |
+
+## 7. Implementation Friction
 
 | Runtime | Build friction | DB config | Health/readiness | Logs | Metrics | Debugging notes |
 |---|---|---|---|---|---|---|
-| Spring Boot | Maven `spring-boot:run` works via `scripts/run-app.ps1` | Spring datasource config in `application.yml` | `/ready` endpoint available; startup probe polls it after caller starts runtime | | | Jar packaging and start commands must be validated before jar-based startup comparisons |
+| Spring Boot | Maven `spring-boot:run` works via `scripts/run-app.ps1`; packaged `java -jar` works via `scripts/run-packaged-app.ps1` | Spring datasource config in `application.yml` | `/ready` endpoint available | | | Needed explicit Spring Boot `repackage` execution before fair packaged startup measurements |
 | Embedded GlassFish | WAR builds and runs with `glassfish-embedded-all:8.0.2` via `scripts/run-app.ps1` | JDBC repositories read PostgreSQL through an application-scoped HikariCP pool with system properties/env fallback | `/ready` endpoint available; startup probe polls it after caller starts runtime | | | Hikari needed explicit `org.postgresql.Driver` configuration inside Embedded GlassFish |
 | Payara Micro | WAR builds and runs with `fish.payara.extras:payara-micro:7.2026.4` via `scripts/run-app.ps1` | JDBC repositories read PostgreSQL through an application-scoped HikariCP pool with system properties/env fallback | `/ready` endpoint available; startup probe polls it after caller starts runtime | | | CDI ambiguity appeared when both in-memory and JDBC repositories were beans; fixed by keeping in-memory repository test-only/manual |
 
-## 7. Decision Matrix
+## 8. Decision Matrix
 
 | Situation | Recommended runtime | Reason |
 |---|---|---|
 | Ecosystem and hiring matter most | Spring Boot | To be validated by implementation and operations notes |
 | Jakarta EE standard API is the priority | Embedded GlassFish | Viable in the tested slice: same DB-backed contract, same read and mixed k6 scenarios, low friction after launcher/pool config was documented |
-| Jakarta EE micro runtime with production-oriented features | Payara Micro | Strong Phase 1 numbers on the small dataset, with a real launcher and same DB-backed contract; needs startup/RSS and larger datasets before making a production recommendation |
+| Jakarta EE micro runtime with production-oriented features | Payara Micro | Strong Phase 1 latency numbers on small/medium datasets; startup/RSS is heavier than Spring Boot in this workstation run, so production recommendation still needs larger-data and ops validation |
 
-## 8. Limitations
+## 9. Limitations
 
 - Phase 1 is a modular monolith, not microservices.
 - Phase 1 does not test Kafka, PostGIS, native image, Kubernetes, or cloud autoscaling.
 - Results only apply to the tested dataset, machine, JVM, and configuration profile.
-- Jar-based startup comparisons are pending validation of each runtime's executable packaging and start command.
-- The current dataset is intentionally small; latency numbers mainly validate functional and operational parity, not capacity.
+- Large dataset is seed-validated but not benchmarked yet.
 - Spring Boot, Embedded GlassFish, and Payara Micro now use connection pooling. These rows still do not cover production tuning, clustering, observability, or larger datasets.
 
-## 9. Execution Policy
+## 10. Execution Policy
 
 No runtime gets a result row until:
 
@@ -101,10 +114,12 @@ No runtime gets a result row until:
 - the k6 scenario command is recorded;
 - raw output is preserved.
 
-## 10. Phase 1 Implementation Status
+## 11. Phase 1 Implementation Status
 
 - Shared schema: implemented
 - Small seed: implemented and validated with `scripts/init-db.ps1 -Dataset small`
+- Medium seed: implemented and validated with `scripts/init-db.ps1 -Dataset medium`
+- Large seed: implemented and validated with `scripts/init-db.ps1 -Dataset large`
 - Spring Boot tracking read: implemented
 - Spring Boot operations endpoints: implemented with DB-backed reads
 - Spring Boot k6 read workload: implemented, run with Dockerized k6, raw summary preserved
@@ -124,13 +139,17 @@ No runtime gets a result row until:
 - Payara Micro PostgreSQL pooling: implemented with HikariCP
 - Payara Micro k6 read workload: run with Dockerized k6, raw summary preserved
 - Payara Micro mixed operational workload: run with Dockerized k6, raw summary preserved
+- Packaged startup/RSS measurement: implemented and run for all three runtimes
 - Event ingestion workload: implemented, but persistence endpoint is not implemented
 - Event ingestion persistence: not included in first execution slice
-- Medium and large datasets: not included in first execution slice
+- Large dataset benchmark: not included in first execution slice
 
 Full available validation on 2026-05-20 passed:
 
 - `scripts/init-db.ps1 -Dataset small`
+- `scripts/init-db.ps1 -Dataset medium`
+- `scripts/init-db.ps1 -Dataset large`
+- `.\scripts\prepare-runtimes.ps1`
 - `mvn test`
 - `.\scripts\run-app.ps1 -Runtime spring-boot -Port 18080`
 - `.\scripts\run-app.ps1 -Runtime embedded-glassfish -Port 18081`
@@ -141,7 +160,10 @@ Full available validation on 2026-05-20 passed:
 - `docker run --rm -i -v ${PWD}:/work -w /work grafana/k6 run --summary-export shared/report/raw/2026-05-20-embedded-glassfish-mixed-operational-day.json -e BASE_URL=http://host.docker.internal:18081 shared/benchmark/k6/mixed-operational-day.js`
 - `docker run --rm -i -v ${PWD}:/work -w /work grafana/k6 run --summary-export shared/report/raw/2026-05-20-payara-micro-read-tracking.json -e BASE_URL=http://host.docker.internal:18082 shared/benchmark/k6/read-tracking.js`
 - `docker run --rm -i -v ${PWD}:/work -w /work grafana/k6 run --summary-export shared/report/raw/2026-05-20-payara-micro-mixed-operational-day.json -e BASE_URL=http://host.docker.internal:18082 shared/benchmark/k6/mixed-operational-day.js`
+- `.\scripts\measure-runtime.ps1 -Runtime spring-boot -Port 18080 -Packaged -OutputPath shared\report\raw\2026-05-20-spring-boot-packaged-startup-rss.json`
+- `.\scripts\measure-runtime.ps1 -Runtime embedded-glassfish -Port 18081 -Packaged -OutputPath shared\report\raw\2026-05-20-embedded-glassfish-packaged-startup-rss.json`
+- `.\scripts\measure-runtime.ps1 -Runtime payara-micro -Port 18082 -Packaged -OutputPath shared\report\raw\2026-05-20-payara-micro-packaged-startup-rss.json`
 
-## 11. Next Plan Recommendation
+## 12. Next Plan Recommendation
 
-Recommended next plan: add medium and large deterministic datasets, then rerun all three runtimes with startup time and RSS capture. The small dataset now establishes parity, not capacity.
+Recommended next plan: run a large dataset benchmark with a scenario that does not transfer every delayed shipment on every operations call, or add pagination to `/operations/delayed-shipments`. Without that, the large workload risks measuring response size more than runtime behavior.

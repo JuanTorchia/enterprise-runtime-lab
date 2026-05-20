@@ -1,0 +1,10 @@
+{
+  "runtime": "payara-micro",
+  "port": 18082,
+  "healthUrl": "http://localhost:18082/ready",
+  "readyAfterMs": 31831.0,
+  "javaProcessCount": 1,
+  "rssMb": 335.2,
+  "measuredAt": "2026-05-20T20:37:18.7311322Z",
+  "note": "Uses prebuilt artifacts via scripts/run-packaged-app.ps1."
+}

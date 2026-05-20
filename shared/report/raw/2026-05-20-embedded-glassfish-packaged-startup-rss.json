@@ -1,0 +1,10 @@
+{
+  "runtime": "embedded-glassfish",
+  "port": 18081,
+  "healthUrl": "http://localhost:18081/ready",
+  "readyAfterMs": 18176.0,
+  "javaProcessCount": 1,
+  "rssMb": 305.4,
+  "measuredAt": "2026-05-20T20:36:45.8712978Z",
+  "note": "Uses prebuilt artifacts via scripts/run-packaged-app.ps1."
+}
