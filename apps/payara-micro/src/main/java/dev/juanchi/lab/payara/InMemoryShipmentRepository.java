@@ -1,11 +1,8 @@
 package dev.juanchi.lab.payara;
 
-import jakarta.enterprise.context.ApplicationScoped;
-
 import java.time.Instant;
 import java.util.Optional;
 
-@ApplicationScoped
 public class InMemoryShipmentRepository implements ShipmentRepository {
   private static final ShipmentDto DELAYED_SHIPMENT = new ShipmentDto(
     "TRK-00000002",

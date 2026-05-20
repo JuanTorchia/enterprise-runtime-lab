@@ -59,4 +59,12 @@ The Embedded GlassFish runner uses `org.glassfish.main.extras:glassfish-embedded
 
 ## Runtime Command Policy
 
-Spring Boot and Embedded GlassFish have executable baseline commands. Payara Micro must not get placeholder benchmark results until its exact launcher command is verified and documented.
+All three Phase 1 runtimes have executable baseline commands:
+
+```powershell
+.\scripts\run-app.ps1 -Runtime spring-boot -Port 18080
+.\scripts\run-app.ps1 -Runtime embedded-glassfish -Port 18081
+.\scripts\run-app.ps1 -Runtime payara-micro -Port 18082
+```
+
+Payara Micro uses `fish.payara.extras:payara-micro:7.2026.4`, deploys the module WAR at `/`, and uses a HikariCP PostgreSQL pool to keep the DB access model comparable with the other runtimes.

@@ -14,14 +14,21 @@ import jakarta.ws.rs.core.Response;
 @Produces(MediaType.APPLICATION_JSON)
 public class ShipmentResource {
   private final ShipmentRepository repository;
+  private final OperationsRepository operationsRepository;
 
   public ShipmentResource() {
     this.repository = null;
+    this.operationsRepository = null;
   }
 
   @Inject
-  public ShipmentResource(ShipmentRepository repository) {
+  public ShipmentResource(ShipmentRepository repository, OperationsRepository operationsRepository) {
     this.repository = repository;
+    this.operationsRepository = operationsRepository;
+  }
+
+  ShipmentResource(ShipmentRepository repository) {
+    this(repository, null);
   }
 
   @GET
@@ -46,6 +53,32 @@ public class ShipmentResource {
     return repository.findByTrackingId(trackingId)
       .map(shipment -> Response.ok(shipment).build())
       .orElseGet(() -> Response.status(Response.Status.NOT_FOUND).build());
+  }
+
+  @GET
+  @Path("operations/delayed-shipments")
+  public Response delayedShipments() {
+    return Response.ok(requireOperationsRepository().findDelayedShipments()).build();
+  }
+
+  @GET
+  @Path("operations/route-delay-summary")
+  public Response routeDelaySummary() {
+    return Response.ok(requireOperationsRepository().summarizeRouteDelays()).build();
+  }
+
+  @GET
+  @Path("operations/customer-volume-summary")
+  public Response customerVolumeSummary() {
+    return Response.ok(requireOperationsRepository().summarizeCustomerVolume()).build();
+  }
+
+  private OperationsRepository requireOperationsRepository() {
+    if (operationsRepository == null) {
+      throw new IllegalStateException("OperationsRepository is not configured");
+    }
+
+    return operationsRepository;
   }
 
   public record StatusDto(String status) {

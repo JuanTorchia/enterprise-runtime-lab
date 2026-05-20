@@ -3,6 +3,7 @@ package dev.juanchi.lab.payara;
 import org.junit.jupiter.api.Test;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -51,6 +52,45 @@ class ShipmentResourceTest {
   }
 
   @Test
+  void returnsDelayedShipmentsFromOperationsRepository() {
+    var resource = new ShipmentResource(
+      trackingId -> Optional.empty(),
+      new StaticOperationsRepository()
+    );
+
+    var response = resource.delayedShipments();
+
+    assertEquals(200, response.getStatus());
+    assertTrue(response.getEntity() instanceof List<?>);
+  }
+
+  @Test
+  void returnsRouteDelaySummaryFromOperationsRepository() {
+    var resource = new ShipmentResource(
+      trackingId -> Optional.empty(),
+      new StaticOperationsRepository()
+    );
+
+    var response = resource.routeDelaySummary();
+
+    assertEquals(200, response.getStatus());
+    assertTrue(response.getEntity() instanceof List<?>);
+  }
+
+  @Test
+  void returnsCustomerVolumeSummaryFromOperationsRepository() {
+    var resource = new ShipmentResource(
+      trackingId -> Optional.empty(),
+      new StaticOperationsRepository()
+    );
+
+    var response = resource.customerVolumeSummary();
+
+    assertEquals(200, response.getStatus());
+    assertTrue(response.getEntity() instanceof List<?>);
+  }
+
+  @Test
   void inMemoryRepositoryReturnsDelayedSeedShipmentOnly() {
     var repository = new InMemoryShipmentRepository();
 
@@ -61,5 +101,22 @@ class ShipmentResourceTest {
     assertEquals("TRK-00000002", shipment.orElseThrow().trackingId());
     assertEquals("DELAYED", shipment.orElseThrow().status());
     assertTrue(missingShipment.isEmpty());
+  }
+
+  private static class StaticOperationsRepository implements OperationsRepository {
+    @Override
+    public List<DelayedShipmentDto> findDelayedShipments() {
+      return List.of(new DelayedShipmentDto("TRK-00000002", "DELAYED", 360, "2026-05-20T18:00:00Z"));
+    }
+
+    @Override
+    public List<RouteDelaySummaryDto> summarizeRouteDelays() {
+      return List.of(new RouteDelaySummaryDto("BUE-MVD", 1, 360));
+    }
+
+    @Override
+    public List<CustomerVolumeSummaryDto> summarizeCustomerVolume() {
+      return List.of(new CustomerVolumeSummaryDto("Rio Plata Retail", 1));
+    }
   }
 }
