@@ -74,6 +74,40 @@ class ShipmentResourceTest {
   }
 
   @Test
+  void acceptsShipmentEventFromEventService() {
+    var resource = new ShipmentResource(
+      trackingId -> Optional.empty(),
+      new StaticOperationsRepository(),
+      (trackingId, request) -> ShipmentEventResult.accepted()
+    );
+
+    var response = resource.recordEvent("TRK-00000001", new CreateShipmentEventRequest(
+      "DELAYED",
+      "BUE",
+      "2026-05-23T12:30:00Z"
+    ));
+
+    assertEquals(202, response.getStatus());
+  }
+
+  @Test
+  void mapsInvalidShipmentEventToBadRequest() {
+    var resource = new ShipmentResource(
+      trackingId -> Optional.empty(),
+      new StaticOperationsRepository(),
+      (trackingId, request) -> ShipmentEventResult.badRequest("type is invalid")
+    );
+
+    var response = resource.recordEvent("TRK-00000001", new CreateShipmentEventRequest(
+      "UNKNOWN",
+      "BUE",
+      "2026-05-23T12:30:00Z"
+    ));
+
+    assertEquals(400, response.getStatus());
+  }
+
+  @Test
   void returnsRouteDelaySummaryFromOperationsRepository() {
     var resource = new ShipmentResource(
       trackingId -> Optional.empty(),
