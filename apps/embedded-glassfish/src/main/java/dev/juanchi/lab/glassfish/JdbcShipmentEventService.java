@@ -51,6 +51,7 @@ public class JdbcShipmentEventService implements ShipmentEventService {
     }
 
     try (var connection = requireDataSourceProvider().getConnection()) {
+      var previousAutoCommit = connection.getAutoCommit();
       connection.setAutoCommit(false);
       try {
         var shipment = findShipment(connection, trackingId);
@@ -87,6 +88,8 @@ public class JdbcShipmentEventService implements ShipmentEventService {
       } catch (SQLException | RuntimeException exception) {
         rollback(connection, exception);
         throw exception;
+      } finally {
+        connection.setAutoCommit(previousAutoCommit);
       }
     } catch (SQLException exception) {
       throw new IllegalStateException("Failed to record shipment event in PostgreSQL", exception);
