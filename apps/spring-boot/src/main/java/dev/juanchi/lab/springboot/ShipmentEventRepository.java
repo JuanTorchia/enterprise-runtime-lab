@@ -58,13 +58,13 @@ public class ShipmentEventRepository {
       VALUES (?, ?, ?, ?)
       """, shipment.id(), type.name(), locationId, Timestamp.from(occurredAt));
 
-    jdbcTemplate.update("""
+    var shipmentUpdateCount = jdbcTemplate.update("""
       UPDATE shipment
       SET status = ?
       WHERE id = ?
       """, status, shipment.id());
 
-    jdbcTemplate.update("""
+    var snapshotUpdateCount = jdbcTemplate.update("""
       UPDATE shipment_snapshot
       SET last_event_type = ?,
           last_location_id = ?,
@@ -74,6 +74,13 @@ public class ShipmentEventRepository {
           updated_at = now()
       WHERE shipment_id = ?
       """, type.name(), locationId, Timestamp.from(etaAt), delayMinutes, delayed, shipment.id());
+
+    if (shipmentUpdateCount != 1) {
+      throw new IllegalStateException("expected to update one shipment row");
+    }
+    if (snapshotUpdateCount != 1) {
+      throw new IllegalStateException("expected to update one shipment snapshot row");
+    }
 
     return ShipmentEventResult.accepted();
   }

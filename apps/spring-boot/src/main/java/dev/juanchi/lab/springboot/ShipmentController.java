@@ -2,7 +2,6 @@ package dev.juanchi.lab.springboot;
 
 import java.util.List;
 import java.util.Map;
-import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -20,11 +19,11 @@ public class ShipmentController {
   public ShipmentController(
     ShipmentService service,
     OperationsRepository operationsRepository,
-    ObjectProvider<ShipmentEventService> shipmentEventService
+    ShipmentEventService shipmentEventService
   ) {
     this.service = service;
     this.operationsRepository = operationsRepository;
-    this.shipmentEventService = shipmentEventService.getIfAvailable();
+    this.shipmentEventService = shipmentEventService;
   }
 
   @GetMapping("/health")
