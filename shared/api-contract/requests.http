@@ -11,3 +11,14 @@ GET http://localhost:8080/shipments/TRK-00000001
 ###
 
 GET http://localhost:8080/operations/delayed-shipments?limit=100&offset=0
+
+###
+
+POST http://localhost:8080/shipments/TRK-00000001/events
+Content-Type: application/json
+
+{
+  "type": "DELAYED",
+  "locationCode": "BUE",
+  "occurredAt": "2026-05-23T12:30:00Z"
+}
