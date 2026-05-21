@@ -111,6 +111,23 @@ class ShipmentResourceTest {
   }
 
   @Test
+  void mapsMissingShipmentEventToNotFound() {
+    var resource = new ShipmentResource(
+      trackingId -> Optional.empty(),
+      new StaticOperationsRepository(),
+      (trackingId, request) -> ShipmentEventResult.notFound()
+    );
+
+    var response = resource.recordEvent("TRK-404", new CreateShipmentEventRequest(
+      "DELAYED",
+      "BUE",
+      "2026-05-23T12:30:00Z"
+    ));
+
+    assertEquals(404, response.getStatus());
+  }
+
+  @Test
   void returnsRouteDelaySummaryFromOperationsRepository() {
     var resource = new ShipmentResource(
       trackingId -> Optional.empty(),
