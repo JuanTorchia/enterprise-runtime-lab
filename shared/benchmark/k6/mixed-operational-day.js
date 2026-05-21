@@ -14,8 +14,7 @@ export const options = {
 const baseUrl = __ENV.BASE_URL || "http://localhost:8080";
 const ids = ["TRK-00000001", "TRK-00000002", "TRK-00000003"];
 
-// Temporary until event ingestion is implemented; do not count expected not-implemented statuses as failed requests.
-http.setResponseCallback(http.expectedStatuses({ min: 200, max: 399 }, 404, 405, 501));
+http.setResponseCallback(http.expectedStatuses({ min: 200, max: 399 }));
 
 export default function () {
   const roll = Math.random();
@@ -39,7 +38,7 @@ export default function () {
   check(response, {
     "response is acceptable for branch": (r) => {
       if (isEventIngestion) {
-        return (r.status >= 200 && r.status < 400) || r.status === 404 || r.status === 405 || r.status === 501;
+        return r.status === 202;
       }
 
       return r.status < 500;

@@ -1,5 +1,5 @@
 param(
-  [ValidateSet("read-tracking", "event-ingestion", "mixed-operational-day", "bounded-operational-day")]
+  [ValidateSet("read-tracking", "event-ingestion", "mixed-operational-day", "bounded-operational-day", "realistic-operational-day")]
   [string]$Scenario = "read-tracking",
   [string]$BaseUrl = "http://localhost:8080",
   [string]$SummaryPath = "",
