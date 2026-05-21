@@ -1,8 +1,9 @@
 param(
-  [ValidateSet("read-tracking", "event-ingestion", "mixed-operational-day")]
+  [ValidateSet("read-tracking", "event-ingestion", "mixed-operational-day", "bounded-operational-day")]
   [string]$Scenario = "read-tracking",
   [string]$BaseUrl = "http://localhost:8080",
   [string]$SummaryPath = "",
+  [int]$OperationsLimit = 100,
   [switch]$UseDocker
 )
 
@@ -24,7 +25,7 @@ if ($UseDocker) {
   $relativeSummaryPath = Resolve-Path -Path $summaryDirectory -Relative
   $summaryFileName = Split-Path -Leaf $SummaryPath
   $dockerSummaryPath = ($relativeSummaryPath.TrimStart(".\").Replace("\", "/") + "/" + $summaryFileName).TrimStart("/")
-  docker run --rm -i -v ${root}:/work -w /work grafana/k6 run --summary-export $dockerSummaryPath -e BASE_URL=$BaseUrl $relativeScript
+  docker run --rm -i -v ${root}:/work -w /work grafana/k6 run --summary-export $dockerSummaryPath -e BASE_URL=$BaseUrl -e OPERATIONS_LIMIT=$OperationsLimit $relativeScript
   exit $LASTEXITCODE
 }
 
@@ -32,5 +33,5 @@ if (!(Get-Command k6 -ErrorAction SilentlyContinue)) {
   throw "k6 is not installed or not on PATH"
 }
 
-k6 run --summary-export $SummaryPath -e BASE_URL=$BaseUrl $script
+k6 run --summary-export $SummaryPath -e BASE_URL=$BaseUrl -e OPERATIONS_LIMIT=$OperationsLimit $script
 exit $LASTEXITCODE

@@ -10,4 +10,4 @@ GET http://localhost:8080/shipments/TRK-00000001
 
 ###
 
-GET http://localhost:8080/operations/delayed-shipments
+GET http://localhost:8080/operations/delayed-shipments?limit=100&offset=0

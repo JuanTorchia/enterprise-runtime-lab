@@ -58,10 +58,22 @@ class ShipmentResourceTest {
       new StaticOperationsRepository()
     );
 
-    var response = resource.delayedShipments();
+    var response = resource.delayedShipments(25, 5);
 
     assertEquals(200, response.getStatus());
     assertTrue(response.getEntity() instanceof List<?>);
+  }
+
+  @Test
+  void rejectsInvalidDelayedShipmentLimit() {
+    var resource = new ShipmentResource(
+      trackingId -> Optional.empty(),
+      new StaticOperationsRepository()
+    );
+
+    var response = resource.delayedShipments(0, 0);
+
+    assertEquals(400, response.getStatus());
   }
 
   @Test
@@ -105,7 +117,9 @@ class ShipmentResourceTest {
 
   private static class StaticOperationsRepository implements OperationsRepository {
     @Override
-    public List<DelayedShipmentDto> findDelayedShipments() {
+    public List<DelayedShipmentDto> findDelayedShipments(QueryWindow window) {
+      assertEquals(25, window.limit());
+      assertEquals(5, window.offset());
       return List.of(new DelayedShipmentDto("TRK-00000002", "DELAYED", 360, "2026-05-20T18:00:00Z"));
     }
 

@@ -21,7 +21,7 @@ public class JdbcOperationsRepository implements OperationsRepository {
   }
 
   @Override
-  public List<DelayedShipmentDto> findDelayedShipments() {
+  public List<DelayedShipmentDto> findDelayedShipments(QueryWindow window) {
     var sql = """
       SELECT s.tracking_id,
              s.status,
@@ -31,14 +31,28 @@ public class JdbcOperationsRepository implements OperationsRepository {
       JOIN shipment_snapshot ss ON ss.shipment_id = s.id
       WHERE ss.is_delayed = true
       ORDER BY ss.delay_minutes DESC, s.tracking_id ASC
+      LIMIT ? OFFSET ?
       """;
 
-    return query(sql, resultSet -> new DelayedShipmentDto(
-      resultSet.getString("tracking_id"),
-      resultSet.getString("status"),
-      resultSet.getInt("delay_minutes"),
-      resultSet.getTimestamp("eta_at").toInstant().toString()
-    ));
+    try (var connection = requireDataSourceProvider().getConnection();
+         var statement = connection.prepareStatement(sql)) {
+      statement.setInt(1, window.limit());
+      statement.setInt(2, window.offset());
+      try (var resultSet = statement.executeQuery()) {
+        var rows = new ArrayList<DelayedShipmentDto>();
+        while (resultSet.next()) {
+          rows.add(new DelayedShipmentDto(
+            resultSet.getString("tracking_id"),
+            resultSet.getString("status"),
+            resultSet.getInt("delay_minutes"),
+            resultSet.getTimestamp("eta_at").toInstant().toString()
+          ));
+        }
+        return rows;
+      }
+    } catch (SQLException exception) {
+      throw new IllegalStateException("Failed to read operations data from PostgreSQL", exception);
+    }
   }
 
   @Override

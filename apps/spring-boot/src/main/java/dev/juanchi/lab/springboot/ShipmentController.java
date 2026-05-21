@@ -5,6 +5,7 @@ import java.util.Map;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
@@ -35,8 +36,15 @@ public class ShipmentController {
   }
 
   @GetMapping("/operations/delayed-shipments")
-  public List<DelayedShipmentDto> delayedShipments() {
-    return operationsRepository.findDelayedShipments();
+  public ResponseEntity<?> delayedShipments(
+    @RequestParam(value = "limit", required = false) Integer limit,
+    @RequestParam(value = "offset", required = false) Integer offset
+  ) {
+    try {
+      return ResponseEntity.ok(operationsRepository.findDelayedShipments(QueryWindow.of(limit, offset)));
+    } catch (IllegalArgumentException exception) {
+      return ResponseEntity.badRequest().body(Map.of("error", exception.getMessage()));
+    }
   }
 
   @GetMapping("/operations/route-delay-summary")

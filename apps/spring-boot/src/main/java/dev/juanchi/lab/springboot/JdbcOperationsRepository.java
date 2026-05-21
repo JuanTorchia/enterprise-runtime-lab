@@ -16,7 +16,7 @@ public class JdbcOperationsRepository implements OperationsRepository {
   }
 
   @Override
-  public List<DelayedShipmentDto> findDelayedShipments() {
+  public List<DelayedShipmentDto> findDelayedShipments(QueryWindow window) {
     var sql = """
       SELECT s.tracking_id,
              s.status,
@@ -26,6 +26,7 @@ public class JdbcOperationsRepository implements OperationsRepository {
       JOIN shipment_snapshot ss ON ss.shipment_id = s.id
       WHERE ss.is_delayed = true
       ORDER BY ss.delay_minutes DESC, s.tracking_id ASC
+      LIMIT ? OFFSET ?
       """;
 
     return jdbcTemplate.query(sql, (rs, rowNum) -> new DelayedShipmentDto(
@@ -33,7 +34,7 @@ public class JdbcOperationsRepository implements OperationsRepository {
       rs.getString("status"),
       rs.getInt("delay_minutes"),
       rs.getTimestamp("eta_at").toInstant().toString()
-    ));
+    ), window.limit(), window.offset());
   }
 
   @Override

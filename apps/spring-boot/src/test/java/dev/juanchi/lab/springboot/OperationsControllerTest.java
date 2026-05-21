@@ -44,6 +44,34 @@ class OperationsControllerTest {
   }
 
   @Test
+  void limitsDelayedShipmentsFromPostgres() throws Exception {
+    jdbcTemplate.update("""
+      INSERT INTO shipment (id, tracking_id, customer_id, route_id, status, promised_delivery_at, created_at)
+      VALUES ('30000000-0000-0000-0000-000000000004', 'TRK-00000004',
+              '00000000-0000-0000-0000-000000000002', '20000000-0000-0000-0000-000000000002',
+              'DELAYED', '2026-05-21T12:00:00Z', '2026-05-20T10:00:00Z')
+      """);
+    jdbcTemplate.update("""
+      INSERT INTO shipment_snapshot (shipment_id, last_event_type, last_location_id, eta_at, delay_minutes, is_delayed)
+      VALUES ('30000000-0000-0000-0000-000000000004', 'DELAYED',
+              '10000000-0000-0000-0000-000000000001', '2026-05-22T00:00:00Z', 720, true)
+      """);
+
+    mvc.perform(get("/operations/delayed-shipments?limit=1&offset=0"))
+      .andExpect(status().isOk())
+      .andExpect(jsonPath("$.length()").value(1))
+      .andExpect(jsonPath("$[0].trackingId").value("TRK-00000004"))
+      .andExpect(jsonPath("$[0].delayMinutes").value(720));
+  }
+
+  @Test
+  void rejectsInvalidDelayedShipmentLimit() throws Exception {
+    mvc.perform(get("/operations/delayed-shipments?limit=0"))
+      .andExpect(status().isBadRequest())
+      .andExpect(jsonPath("$.error").value("limit must be between 1 and 500"));
+  }
+
+  @Test
   void returnsRouteDelaySummaryFromPostgres() throws Exception {
     mvc.perform(get("/operations/route-delay-summary"))
       .andExpect(status().isOk())

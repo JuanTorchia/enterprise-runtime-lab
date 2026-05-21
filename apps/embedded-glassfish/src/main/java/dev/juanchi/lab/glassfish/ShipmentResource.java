@@ -6,8 +6,11 @@ import jakarta.ws.rs.GET;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.QueryParam;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
+
+import java.util.Map;
 
 @ApplicationScoped
 @Path("/")
@@ -57,8 +60,12 @@ public class ShipmentResource {
 
   @GET
   @Path("operations/delayed-shipments")
-  public Response delayedShipments() {
-    return Response.ok(requireOperationsRepository().findDelayedShipments()).build();
+  public Response delayedShipments(@QueryParam("limit") Integer limit, @QueryParam("offset") Integer offset) {
+    try {
+      return Response.ok(requireOperationsRepository().findDelayedShipments(QueryWindow.of(limit, offset))).build();
+    } catch (IllegalArgumentException exception) {
+      return Response.status(Response.Status.BAD_REQUEST).entity(Map.of("error", exception.getMessage())).build();
+    }
   }
 
   @GET

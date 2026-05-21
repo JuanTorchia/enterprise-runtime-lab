@@ -12,6 +12,7 @@ Reproducible JVM runtime lab for comparing Spring Boot, Embedded GlassFish, and 
 - Payara Micro
 - k6 benchmark scenarios
 - Technical report with raw results and limitations
+- Bounded large-dataset operational benchmark
 
 ## Start PostgreSQL
 
@@ -84,4 +85,11 @@ For startup/RSS measurement, prepare artifacts once and run the packaged launche
 .\scripts\measure-runtime.ps1 -Runtime spring-boot -Port 18080 -Packaged
 .\scripts\measure-runtime.ps1 -Runtime embedded-glassfish -Port 18081 -Packaged
 .\scripts\measure-runtime.ps1 -Runtime payara-micro -Port 18082 -Packaged
+```
+
+For the large dataset, use the bounded operational scenario so `/operations/delayed-shipments` returns a controlled window instead of every delayed row:
+
+```powershell
+.\scripts\init-db.ps1 -Dataset large
+.\scripts\run-k6.ps1 -Scenario bounded-operational-day -BaseUrl http://host.docker.internal:18080 -SummaryPath shared\report\raw\spring-boot-large-bounded-operational-day.json -OperationsLimit 100 -UseDocker
 ```
