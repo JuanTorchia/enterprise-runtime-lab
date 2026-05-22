@@ -80,4 +80,5 @@ if ($LASTEXITCODE -ne 0) {
   exit 0
 }
 
-$statsOutput | Set-Content -Path $fullOutputPath
+$cleanStatsOutput = @($statsOutput | ForEach-Object { $_.ToString().TrimEnd() })
+Set-Content -Path $fullOutputPath -Value ($cleanStatsOutput -join [Environment]::NewLine) -NoNewline
