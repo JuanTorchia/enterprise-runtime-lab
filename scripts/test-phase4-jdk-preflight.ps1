@@ -4,6 +4,7 @@ param(
   [string]$Scenario = "realistic-operational-day",
   [int]$Port = 18082,
   [string[]]$JvmArgs = @("-Xms512m", "-Xmx512m"),
+  [string]$JvmArgsBase64 = "",
   [switch]$Force
 )
 
@@ -11,6 +12,12 @@ $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $PSScriptRoot
 $rawOutputDir = Join-Path $root "shared\report\raw"
 New-Item -ItemType Directory -Force -Path $rawOutputDir | Out-Null
+
+if (![string]::IsNullOrWhiteSpace($JvmArgsBase64)) {
+  $jvmArgsJson = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($JvmArgsBase64))
+  $decodedJvmArgsJson = ConvertFrom-Json -InputObject $jvmArgsJson
+  $JvmArgs = @($decodedJvmArgsJson | ForEach-Object { [string]$_ })
+}
 
 $prefix = "$DateStamp-phase4-payara-jdk-preflight-$Dataset-$Scenario"
 $stdoutPath = Join-Path $rawOutputDir "$prefix-runtime-out.log"

@@ -185,6 +185,48 @@ function ConvertTo-SafeJvmArg {
   return ($safeValue.Replace("\", "/") -replace $rootPattern, "<repo>")
 }
 
+function Sanitize-LogFile {
+  param([string]$Path)
+
+  if (!(Test-Path -LiteralPath $Path)) {
+    return
+  }
+
+  $content = Get-Content -Raw -LiteralPath $Path
+  if ($null -eq $content) {
+    return
+  }
+
+  $escapedRoot = [regex]::Escape($root)
+  $escapedRootUnix = [regex]::Escape($root.Replace("\", "/"))
+  $escapedUserProfile = [regex]::Escape($env:USERPROFILE)
+  $escapedUserProfileUnix = [regex]::Escape($env:USERPROFILE.Replace("\", "/"))
+  $escapedTempAlias = [regex]::Escape("<user-home>\AppData\Local\Temp")
+  $escapedTempAliasUnix = [regex]::Escape("<user-home>/AppData/Local/Temp")
+  $machineName = [regex]::Escape($env:COMPUTERNAME)
+  $ansiEscapePattern = "$([char]27)\[[0-9;]*m"
+  $sanitized = $content `
+    -replace $escapedRoot, "<repo>" `
+    -replace $escapedRootUnix, "<repo>" `
+    -replace $escapedUserProfile, "<user-home>" `
+    -replace $escapedUserProfileUnix, "<user-home>" `
+    -replace $machineName, "<host>" `
+    -replace $escapedTempAlias, "<temp>" `
+    -replace $escapedTempAliasUnix, "<temp>" `
+    -replace $ansiEscapePattern, ""
+  $sanitized = (($sanitized -split "\r?\n") | ForEach-Object { $_.TrimEnd() }) -join [Environment]::NewLine
+
+  Set-Content -LiteralPath $Path -Value $sanitized.TrimEnd() -NoNewline
+}
+
+function Sanitize-LogFiles {
+  param([string[]]$Paths)
+
+  foreach ($path in $Paths) {
+    Sanitize-LogFile -Path $path
+  }
+}
+
 function Invoke-WarmUpRequest {
   param(
     [string]$RuntimeName,
@@ -298,6 +340,8 @@ if (!$Force) {
 }
 
 if (!$SkipJdkPreflight -and ($Runtime -eq "all" -or $Runtime -eq "payara-micro")) {
+  $preflightJvmArgsJson = ConvertTo-Json -InputObject $JvmArgs -Compress
+  $preflightJvmArgsBase64 = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($preflightJvmArgsJson))
   $jdkPreflightArgs = @(
     "-DateStamp",
     $DateStamp,
@@ -305,9 +349,9 @@ if (!$SkipJdkPreflight -and ($Runtime -eq "all" -or $Runtime -eq "payara-micro")
     $Dataset,
     "-Scenario",
     $Scenario,
-    "-JvmArgs"
+    "-JvmArgsBase64",
+    $preflightJvmArgsBase64
   )
-  $jdkPreflightArgs += @($JvmArgs)
   if ($Force) {
     $jdkPreflightArgs += "-Force"
   }
@@ -544,5 +588,6 @@ foreach ($runtimeName in $selectedRuntimes) {
     }
   } finally {
     Stop-ProcessTree -RootProcessId $runtimeProcess.Id
+    Sanitize-LogFiles -Paths @($gcLogPath, $runtimeOutPath, $runtimeErrPath)
   }
 }

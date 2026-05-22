@@ -18,7 +18,8 @@ $PayaraMicroVersion = "7.2026.4"
 
 if (![string]::IsNullOrWhiteSpace($JvmArgsBase64)) {
   $jvmArgsJson = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($JvmArgsBase64))
-  $decodedJvmArgs = @($jvmArgsJson | ConvertFrom-Json | ForEach-Object { [string]$_ })
+  $decodedJvmArgsJson = ConvertFrom-Json -InputObject $jvmArgsJson
+  $decodedJvmArgs = @($decodedJvmArgsJson | ForEach-Object { [string]$_ })
   $JvmArgs = @($JvmArgs) + $decodedJvmArgs
 }
 
