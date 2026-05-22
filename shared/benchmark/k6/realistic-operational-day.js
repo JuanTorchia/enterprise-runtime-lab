@@ -23,6 +23,7 @@ export default function () {
   const roll = Math.random();
   const id = ids[Math.floor(Math.random() * ids.length)];
   let response;
+  let expectedStatus = (status) => status >= 200 && status < 400;
 
   if (roll < 0.7) {
     response = http.get(`${baseUrl}/shipments/${id}`);
@@ -41,10 +42,11 @@ export default function () {
     response = http.post(`${baseUrl}/shipments/${id}/events`, body, {
       headers: { "Content-Type": "application/json" },
     });
+    expectedStatus = (status) => status === 202;
   }
 
   check(response, {
-    "response is acceptable": (r) => r.status >= 200 && r.status < 400,
+    "response status matches operation": (r) => expectedStatus(r.status),
   });
   sleep(0.1);
 }

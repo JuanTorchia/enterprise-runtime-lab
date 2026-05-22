@@ -127,6 +127,8 @@ In this workstation run, Embedded GlassFish had the strongest median latency and
 - `shared/report/raw/2026-05-21-embedded-glassfish-large-realistic-operational-day-postgres-stats.txt`
 - `shared/report/raw/2026-05-21-payara-micro-large-realistic-operational-day-postgres-stats.txt`
 
+RSS was measured for packaged startup in section 6, but not captured per Phase 2 run. That remains a follow-up requirement before making memory-efficiency claims about the realistic workload.
+
 ## 6. Startup and RSS
 
 | Runtime | Ready after | RSS | Java processes | Notes |
@@ -156,7 +158,7 @@ In this workstation run, Embedded GlassFish had the strongest median latency and
 - Phase 1 is a modular monolith, not microservices.
 - Phase 1 does not test Kafka, PostGIS, native image, Kubernetes, or cloud autoscaling.
 - Results only apply to the tested dataset, machine, JVM, and configuration profile.
-- Large dataset has bounded and realistic operational benchmarks. The realistic benchmark has three runs per runtime, but still lacks warmup separation, higher VU counts, GC logs, DB query attribution, and percentile confidence intervals.
+- Large dataset has bounded and realistic operational benchmarks. The realistic benchmark has three runs per runtime, but still lacks warmup separation, higher VU counts, per-run RSS, GC logs, DB query attribution, and percentile confidence intervals.
 - Spring Boot, Embedded GlassFish, and Payara Micro now use connection pooling. These rows still do not cover production tuning, clustering, observability, or stress levels beyond the current 10 VU workload.
 
 ## 10. Execution Policy
@@ -245,4 +247,4 @@ Additional validation on 2026-05-21 passed:
 
 ## 12. Next Plan Recommendation
 
-Recommended next plan: enable `pg_stat_statements`, capture JVM GC logs, and run a ramp-up matrix at 10, 25, 50, and 100 VUs. Phase 2 is now strong enough for a serious post, but DB/JVM attribution is still needed before explaining why each runtime behaved the way it did.
+Recommended next plan: enable `pg_stat_statements`, capture per-run RSS and JVM GC logs, and run a ramp-up matrix at 10, 25, 50, and 100 VUs. Phase 2 is now strong enough for a serious post, but DB/JVM attribution is still needed before explaining why each runtime behaved the way it did.
