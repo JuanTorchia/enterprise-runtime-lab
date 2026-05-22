@@ -31,7 +31,7 @@
 [2026-05-22T02:47:02.721-0300] [] [[1;92mINFO[0m] [] [[1;94mio.opentelemetry.api.GlobalOpenTelemetry[0m] [tid: _ThreadID=37 _ThreadName=RunLevelControllerThread-1779428817232] [timeMillis: 1779428822721] [levelValue: 800] AutoConfiguredOpenTelemetrySdk found on classpath but automatic configuration is disabled. To enable, run your JVM with -Dotel.java.global-autoconfigure.enabled=true
 
 [2026-05-22T02:47:02.793-0300] [] [[1;92mINFO[0m] [] [[1;94mfish.payara.nucleus.cluster.PayaraCluster[0m] [tid: _ThreadID=98 _ThreadName=Executor-Service-4] [timeMillis: 1779428822793] [levelValue: 800] [[
-  Data Grid Status 
+  Data Grid Status
 Payara Data Grid State: DG Version: 5 DG Name: development DG Size: 1
 Instances: {
  DataGrid: development Name: Aggressive-Velvetfish Lite: false This: true UUID: c3638d00-4f30-4f3d-862c-21e7f5976c68 Address: /172.21.0.1:6900
@@ -55,7 +55,7 @@ Instances: {
 
 [2026-05-22T02:47:04.347-0300] [] [[1;92mINFO[0m] [AS-WEB-GLUE-00200] [[1;94mjakarta.enterprise.web[0m] [tid: _ThreadID=1 _ThreadName=main] [timeMillis: 1779428824347] [levelValue: 800] Created virtual server server
 
-[2026-05-22T02:47:04.685-0300] [] [[1;92mINFO[0m] [AS-WEB-GLUE-00201] [[1;94mjakarta.enterprise.web[0m] [tid: _ThreadID=1 _ThreadName=main] [timeMillis: 1779428824685] [levelValue: 800] Virtual server server loaded default web module 
+[2026-05-22T02:47:04.685-0300] [] [[1;92mINFO[0m] [AS-WEB-GLUE-00201] [[1;94mjakarta.enterprise.web[0m] [tid: _ThreadID=1 _ThreadName=main] [timeMillis: 1779428824685] [levelValue: 800] Virtual server server loaded default web module
 
 [2026-05-22T02:47:06.000-0300] [] [[1;93mWARNING[0m] [] [[1;94mjakarta.enterprise.web.util[0m] [tid: _ThreadID=1 _ThreadName=main] [timeMillis: 1779428826000] [levelValue: 900] The web application [unknown] registered the JDBC driver [org.postgresql.Driver] but failed to unregister it when the web application was stopped. To prevent a memory leak, the JDBC Driver has been forcibly unregistered.
 
@@ -131,7 +131,7 @@ java.lang.NullPointerException: Cannot invoke "java.lang.reflect.Field.set(Objec
     }
 }
 
-[2026-05-22T02:47:08.488-0300] [] [[1;92mINFO[0m] [] [[1;94mPayaraMicro[0m] [tid: _ThreadID=1 _ThreadName=main] [timeMillis: 1779428828488] [levelValue: 800] 
+[2026-05-22T02:47:08.488-0300] [] [[1;92mINFO[0m] [] [[1;94mPayaraMicro[0m] [tid: _ThreadID=1 _ThreadName=main] [timeMillis: 1779428828488] [levelValue: 800]
 Payara Micro URLs:
 http://DESKTOP-JUANCHI.mshome.net:18082/
 

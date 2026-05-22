@@ -1,54 +1,54 @@
-may 22, 2026 2:31:07 A. M. com.sun.enterprise.v3.server.CommonClassLoaderServiceImpl findDerbyJars
+may 22, 2026 2:31:07 A.ï¿½M. com.sun.enterprise.v3.server.CommonClassLoaderServiceImpl findDerbyJars
 INFO: Cannot find javadb client jar file, derby jdbc driver will not be available by default: DerbyDB home is not set.
-may 22, 2026 2:31:07 A. M. com.sun.enterprise.v3.server.SystemTasksImpl postConstruct
+may 22, 2026 2:31:07 A.ï¿½M. com.sun.enterprise.v3.server.SystemTasksImpl postConstruct
 INFO: Loaded embedded server named: server
-may 22, 2026 2:31:07 A. M. org.glassfish.security.services.impl.authorization.AuthorizationServiceImpl initialize
+may 22, 2026 2:31:07 A.ï¿½M. org.glassfish.security.services.impl.authorization.AuthorizationServiceImpl initialize
 INFO: Authorization Service has successfully initialized.
-may 22, 2026 2:31:07 A. M. org.hibernate.validator.internal.util.Version <clinit>
+may 22, 2026 2:31:07 A.ï¿½M. org.hibernate.validator.internal.util.Version <clinit>
 INFO: HV000001: Hibernate Validator 9.1.0.Final
-may 22, 2026 2:31:08 A. M. org.glassfish.main.boot.embedded.AutoDisposableGlassFish <init>
+may 22, 2026 2:31:08 A.ï¿½M. org.glassfish.main.boot.embedded.AutoDisposableGlassFish <init>
 INFO: Setting system property org.glassfish.embeddable.autoDelete from GlassFish properties, it doesn't match any known property
-may 22, 2026 2:31:10 A. M. com.sun.enterprise.v3.services.impl.GrizzlyProxy start0
+may 22, 2026 2:31:10 A.ï¿½M. com.sun.enterprise.v3.services.impl.GrizzlyProxy start0
 INFO: Grizzly Framework 5.0.1 started in: 54 ms - bound to [/0.0.0.0:18081]
-may 22, 2026 2:31:10 A. M. com.sun.enterprise.v3.services.impl.GrizzlyService createNetworkProxy
+may 22, 2026 2:31:10 A.ï¿½M. com.sun.enterprise.v3.services.impl.GrizzlyService createNetworkProxy
 INFO: Network listener https-listener on port 0 disabled per domain.xml
-may 22, 2026 2:31:11 A. M. com.sun.enterprise.v3.admin.adapter.AdminEndpointDecider setGuiContextRoot
+may 22, 2026 2:31:11 A.ï¿½M. com.sun.enterprise.v3.admin.adapter.AdminEndpointDecider setGuiContextRoot
 INFO: Admin Console Adapter: context root: /admin
-may 22, 2026 2:31:11 A. M. com.sun.enterprise.v3.admin.adapter.AdminEndpointDecider setGuiContextRoot
+may 22, 2026 2:31:11 A.ï¿½M. com.sun.enterprise.v3.admin.adapter.AdminEndpointDecider setGuiContextRoot
 INFO: Admin Console Adapter: context root: /admin
-may 22, 2026 2:31:11 A. M. com.sun.enterprise.v3.admin.adapter.AdminEndpointDecider setGuiContextRoot
+may 22, 2026 2:31:11 A.ï¿½M. com.sun.enterprise.v3.admin.adapter.AdminEndpointDecider setGuiContextRoot
 INFO: Admin Console Adapter: context root: /admin
-may 22, 2026 2:31:12 A. M. com.sun.enterprise.v3.server.AppServerStartup postStartupJob
+may 22, 2026 2:31:12 A.ï¿½M. com.sun.enterprise.v3.server.AppServerStartup postStartupJob
 INFO: GlassFish  (commit: null) startup time: Embedded (6.750 ms), startup services (3.849 ms), total (10.599 ms)
-may 22, 2026 2:31:13 A. M. com.sun.enterprise.connectors.jms.util.JmsRaUtil upgradeIfNecessary
+may 22, 2026 2:31:13 A.ï¿½M. com.sun.enterprise.connectors.jms.util.JmsRaUtil upgradeIfNecessary
 INFO: No JMS RA installation RAR found on path C:\Users\jstor\AppData\Local\Temp\gfembed92246950264540095tmp\lib\install\applications\jmsra\imqjmsra.rar. Nothing for upgrade.
-may 22, 2026 2:31:14 A. M. org.glassfish.admin.mbeanserver.JMXStartupService$JMXConnectorsStarterThread run
+may 22, 2026 2:31:14 A.ï¿½M. org.glassfish.admin.mbeanserver.JMXStartupService$JMXConnectorsStarterThread run
 INFO: JMXStartupService has disabled JMXConnector system
-may 22, 2026 2:31:17 A. M. com.sun.enterprise.security.ee.authorization.PolicyLoader loadPolicy
+may 22, 2026 2:31:17 A.ï¿½M. com.sun.enterprise.security.ee.authorization.PolicyLoader loadPolicy
 INFO: Loading policy provider org.glassfish.exousia.modules.def.DefaultPolicy.
-may 22, 2026 2:31:17 A. M. com.sun.enterprise.security.SecurityLifecycle onInitialization
+may 22, 2026 2:31:17 A.ï¿½M. com.sun.enterprise.security.SecurityLifecycle onInitialization
 INFO: Entering Security Startup Service.
-may 22, 2026 2:31:17 A. M. com.sun.enterprise.security.auth.realm.Realm doInstantiate
+may 22, 2026 2:31:17 A.ï¿½M. com.sun.enterprise.security.auth.realm.Realm doInstantiate
 INFO: Realm [admin-realm] of classtype [com.sun.enterprise.security.auth.realm.file.FileRealm] successfully created.
-may 22, 2026 2:31:17 A. M. com.sun.enterprise.security.auth.realm.Realm doInstantiate
+may 22, 2026 2:31:17 A.ï¿½M. com.sun.enterprise.security.auth.realm.Realm doInstantiate
 INFO: Realm [file] of classtype [com.sun.enterprise.security.auth.realm.file.FileRealm] successfully created.
-may 22, 2026 2:31:17 A. M. com.sun.enterprise.security.auth.realm.Realm doInstantiate
+may 22, 2026 2:31:17 A.ï¿½M. com.sun.enterprise.security.auth.realm.Realm doInstantiate
 INFO: Realm [certificate] of classtype [com.sun.enterprise.security.auth.realm.certificate.CertificateRealm] successfully created.
-may 22, 2026 2:31:17 A. M. com.sun.enterprise.security.SecurityLifecycle onInitialization
+may 22, 2026 2:31:17 A.ï¿½M. com.sun.enterprise.security.SecurityLifecycle onInitialization
 INFO: Security Service(s) started successfully.
-may 22, 2026 2:31:17 A. M. com.sun.enterprise.server.logging.ServerLogFileService getCurrentLogFile
+may 22, 2026 2:31:17 A.ï¿½M. com.sun.enterprise.server.logging.ServerLogFileService getCurrentLogFile
 WARNING: The GlassFishLogHandler was not found, returning null
-may 22, 2026 2:31:17 A. M. com.sun.enterprise.web.WebContainer createHttpListener
+may 22, 2026 2:31:17 A.ï¿½M. com.sun.enterprise.web.WebContainer createHttpListener
 INFO: Created HTTP listener http-listener on host/port 0.0.0.0:18081
-may 22, 2026 2:31:17 A. M. jakarta.enterprise.web.vs.server
+may 22, 2026 2:31:17 A.ï¿½M. jakarta.enterprise.web.vs.server
 SEVERE: Error adding HttpProbes. NetworkListener https-listeners GrizzlyProxy is NULL
-may 22, 2026 2:31:17 A. M. com.sun.enterprise.web.WebContainer createHosts
+may 22, 2026 2:31:17 A.ï¿½M. com.sun.enterprise.web.WebContainer createHosts
 INFO: Created virtual server server
-may 22, 2026 2:31:17 A. M. org.apache.catalina.realm.JAASRealm setContainer
+may 22, 2026 2:31:17 A.ï¿½M. org.apache.catalina.realm.JAASRealm setContainer
 INFO: Setting JAAS app name glassfish-web
-may 22, 2026 2:31:17 A. M. com.sun.enterprise.web.WebContainer loadSystemDefaultWebModules
-INFO: Virtual server server loaded default web module 
-may 22, 2026 2:31:18 A. M. org.glassfish.web.loader.WebappClassLoader close
+may 22, 2026 2:31:17 A.ï¿½M. com.sun.enterprise.web.WebContainer loadSystemDefaultWebModules
+INFO: Virtual server server loaded default web module
+may 22, 2026 2:31:18 A.ï¿½M. org.glassfish.web.loader.WebappClassLoader close
 INFO: close(), this:
 org.glassfish.web.loader.WebappClassLoader@57c69937[name=embedded-glassfish-0.1.0-SNAPSHOT], urls=[
 file:/C:/Users/jstor/AppData/Local/Temp/gfembed92246950264540095tmp/applications/embedded-glassfish-0.1.0-SNAPSHOT/WEB-INF/classes/
@@ -58,25 +58,25 @@ file:/C:/Users/jstor/AppData/Local/Temp/gfembed92246950264540095tmp/applications
 file:/C:/Users/jstor/AppData/Local/Temp/gfembed92246950264540095tmp/applications/embedded-glassfish-0.1.0-SNAPSHOT/WEB-INF/lib/slf4j-api-1.7.36.jar
 file:/C:/Users/jstor/AppData/Local/Temp/gfembed92246950264540095tmp/generated/ejb/embedded-glassfish-0.1.0-SNAPSHOT/
 ][delegate=true, context=embedded-glassfish-0.1.0-SNAPSHOT, status=RUNNING, antiJARLocking=false, repositories=RepositoryManager[WEB-INF/classes/], notFound.size=36, pathTimestamps.size=28, resourceEntryCache.size=27]
-may 22, 2026 2:31:18 A. M. org.jboss.weld.bootstrap.WeldStartup <clinit>
+may 22, 2026 2:31:18 A.ï¿½M. org.jboss.weld.bootstrap.WeldStartup <clinit>
 INFO: WELD-000900: 6.0.4 (Final)
-may 22, 2026 2:31:18 A. M. org.glassfish.weld.WeldDeployer enable
+may 22, 2026 2:31:18 A.ï¿½M. org.glassfish.weld.WeldDeployer enable
 INFO: Enabling Weld for ApplicationInfo[name=embedded-glassfish-0.1.0-SNAPSHOT]
-may 22, 2026 2:31:18 A. M. org.jboss.weld.event.ExtensionObserverMethodImpl checkRequiredTypeAnnotations
+may 22, 2026 2:31:18 A.ï¿½M. org.jboss.weld.event.ExtensionObserverMethodImpl checkRequiredTypeAnnotations
 INFO: WELD-000411: Observer method [BackedAnnotatedMethod] public org.glassfish.jersey.ext.cdi1x.internal.ProcessAllAnnotatedTypes.processAnnotatedType(@Observes ProcessAnnotatedType<?>, BeanManager) receives events for all annotated types. Consider restricting events using @WithAnnotations or a generic type with bounds.
-may 22, 2026 2:31:19 A. M. org.glassfish.soteria.servlet.SamRegistrationInstaller onStartup
+may 22, 2026 2:31:19 A.ï¿½M. org.glassfish.soteria.servlet.SamRegistrationInstaller onStartup
 INFO: Initializing Soteria null for context ''
-may 22, 2026 2:31:20 A. M. com.sun.enterprise.web.WebApplication start
+may 22, 2026 2:31:20 A.ï¿½M. com.sun.enterprise.web.WebApplication start
 INFO: Loading application [embedded-glassfish-0.1.0-SNAPSHOT] at [/]
-may 22, 2026 2:31:20 A. M. org.glassfish.deployment.admin.DeployCommand execute
+may 22, 2026 2:31:20 A.ï¿½M. org.glassfish.deployment.admin.DeployCommand execute
 INFO: embedded-glassfish-0.1.0-SNAPSHOT was successfully deployed in 5.957 milliseconds.
-may 22, 2026 2:31:20 A. M. org.glassfish.runnablejar.UberMain executeCommandFromString
+may 22, 2026 2:31:20 A.ï¿½M. org.glassfish.runnablejar.UberMain executeCommandFromString
 INFO: SUCCESS: PlainTextActionReporterSUCCESSDescription: deploy AdminCommandApplication deployed with name embedded-glassfish-0.1.0-SNAPSHOT.
     [name=embedded-glassfish-0.1.0-SNAPSHOT
 
-may 22, 2026 2:31:20 A. M. org.glassfish.runnablejar.UberMain run
+may 22, 2026 2:31:20 A.ï¿½M. org.glassfish.runnablejar.UberMain run
 INFO: Application embedded-glassfish-0.1.0-SNAPSHOT.war deployed at context root "/"
-may 22, 2026 2:31:20 A. M. com.sun.web.security.RealmAdapter getAppContextID
+may 22, 2026 2:31:20 A.ï¿½M. com.sun.web.security.RealmAdapter getAppContextID
 WARNING: Context path from ServletContext:  differs from path from bundle: /
 SLF4J: Failed to load class "org.slf4j.impl.StaticLoggerBinder".
 SLF4J: Defaulting to no-operation (NOP) logger implementation

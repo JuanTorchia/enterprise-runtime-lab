@@ -60,4 +60,3 @@
  SELECT count(*) FROM pg_stat_statements                                                                    |     1 |               0.17 |              0.17 |     1
  SELECT pg_stat_statements_reset()                                                                          |     1 |               0.10 |              0.10 |     1
 (13 rows)
-
