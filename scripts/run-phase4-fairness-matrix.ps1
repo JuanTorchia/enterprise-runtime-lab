@@ -165,6 +165,7 @@ function Invoke-K6Run {
 
   & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot "run-k6.ps1") @ArgumentList
   $exitCode = $LASTEXITCODE
+  $global:LASTEXITCODE = 0
   if ($exitCode -eq 0) {
     return $exitCode
   }
