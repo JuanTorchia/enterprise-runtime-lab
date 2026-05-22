@@ -1,64 +1,64 @@
 #< CLIXML
-[2026-05-22T18:01:15.970-0300] [] [ADVERTENCIA] [] [PayaraMicro] [tid: _ThreadID=1 _ThreadName=main] [timeMillis: 1779483675970] [levelValue: 900] Payara Micro Runtime directory is located in a temporary file location which can be cleaned by system processes.
+[2026-05-22T18:24:46.880-0300] [] [ADVERTENCIA] [] [PayaraMicro] [tid: _ThreadID=1 _ThreadName=main] [timeMillis: 1779485086880] [levelValue: 900] Payara Micro Runtime directory is located in a temporary file location which can be cleaned by system processes.
 
-[2026-05-22T18:01:16.021-0300] [] [INFORMACIï¿½N] [] [PayaraMicro] [tid: _ThreadID=1 _ThreadName=main] [timeMillis: 1779483676021] [levelValue: 800] Payara Micro Runtime directory is located at <temp>\payaramicro-rt5335239392670117829tmp
+[2026-05-22T18:24:46.944-0300] [] [INFORMACIÓN] [] [PayaraMicro] [tid: _ThreadID=1 _ThreadName=main] [timeMillis: 1779485086944] [levelValue: 800] Payara Micro Runtime directory is located at <temp>\payaramicro-rt14147601292333063362tmp
 
-[2026-05-22T18:01:16.035-0300] [] [INFORMACIï¿½N] [] [fish.payara.micro.boot.runtime.PayaraMicroRuntimeBuilder] [tid: _ThreadID=1 _ThreadName=main] [timeMillis: 1779483676035] [levelValue: 800] Built Payara Micro Runtime
+[2026-05-22T18:24:46.959-0300] [] [INFORMACIÓN] [] [fish.payara.micro.boot.runtime.PayaraMicroRuntimeBuilder] [tid: _ThreadID=1 _ThreadName=main] [timeMillis: 1779485086959] [levelValue: 800] Built Payara Micro Runtime
 
-[2026-05-22T18:01:27.426-0300] [] [INFORMACIï¿½N] [] [fish.payara.boot.runtime.BootCommand] [tid: _ThreadID=1 _ThreadName=main] [timeMillis: 1779483687426] [levelValue: 800] Boot Command set returned with result SUCCESS : PlainTextActionReporterSUCCESSDescription: set AdminCommandnull
+[2026-05-22T18:24:58.297-0300] [] [INFORMACIÓN] [] [fish.payara.boot.runtime.BootCommand] [tid: _ThreadID=1 _ThreadName=main] [timeMillis: 1779485098297] [levelValue: 800] Boot Command set returned with result SUCCESS : PlainTextActionReporterSUCCESSDescription: set AdminCommandnull
     configs.config.server-config.network-config.network-listeners.network-listener.http-listener.port=18082
 
 
-[2026-05-22T18:01:27.469-0300] [] [INFORMACIï¿½N] [] [fish.payara.boot.runtime.BootCommand] [tid: _ThreadID=1 _ThreadName=main] [timeMillis: 1779483687469] [levelValue: 800] Boot Command set returned with result SUCCESS : PlainTextActionReporterSUCCESSDescription: set AdminCommandnull
+[2026-05-22T18:24:58.332-0300] [] [INFORMACIÓN] [] [fish.payara.boot.runtime.BootCommand] [tid: _ThreadID=1 _ThreadName=main] [timeMillis: 1779485098332] [levelValue: 800] Boot Command set returned with result SUCCESS : PlainTextActionReporterSUCCESSDescription: set AdminCommandnull
     configs.config.server-config.hazelcast-config-specific-configuration.clustering-enabled=false
 
 
-[2026-05-22T18:01:28.232-0300] [] [INFORMACIï¿½N] [] [org.glassfish.ha.store.spi.BackingStoreFactoryRegistry] [tid: _ThreadID=37 _ThreadName=RunLevelControllerThread-1779483687486] [timeMillis: 1779483688232] [levelValue: 800] Registered fish.payara.ha.hazelcast.store.HazelcastBackingStoreFactoryProxy for persistence-type = hazelcast in BackingStoreFactoryRegistry
+[2026-05-22T18:24:59.137-0300] [] [INFORMACIÓN] [] [org.glassfish.ha.store.spi.BackingStoreFactoryRegistry] [tid: _ThreadID=36 _ThreadName=RunLevelControllerThread-1779485098342] [timeMillis: 1779485099137] [levelValue: 800] Registered fish.payara.ha.hazelcast.store.HazelcastBackingStoreFactoryProxy for persistence-type = hazelcast in BackingStoreFactoryRegistry
 
-[2026-05-22T18:01:32.840-0300] [] [INFORMACIï¿½N] [] [fish.payara.nucleus.hazelcast.HazelcastCore] [tid: _ThreadID=38 _ThreadName=RunLevelControllerThread-1779483687486] [timeMillis: 1779483692840] [levelValue: 800] Hazelcast Instance Bound to JNDI at payara/Hazelcast
+[2026-05-22T18:25:03.909-0300] [] [INFORMACIÓN] [] [fish.payara.nucleus.hazelcast.HazelcastCore] [tid: _ThreadID=37 _ThreadName=RunLevelControllerThread-1779485098348] [timeMillis: 1779485103909] [levelValue: 800] Hazelcast Instance Bound to JNDI at payara/Hazelcast
 
-[2026-05-22T18:01:32.865-0300] [] [INFORMACIï¿½N] [] [fish.payara.nucleus.hazelcast.HazelcastCore] [tid: _ThreadID=38 _ThreadName=RunLevelControllerThread-1779483687486] [timeMillis: 1779483692865] [levelValue: 800] JSR107 Caching Provider Bound to JNDI at payara/CachingProvider
+[2026-05-22T18:25:03.929-0300] [] [INFORMACIÓN] [] [fish.payara.nucleus.hazelcast.HazelcastCore] [tid: _ThreadID=37 _ThreadName=RunLevelControllerThread-1779485098348] [timeMillis: 1779485103929] [levelValue: 800] JSR107 Caching Provider Bound to JNDI at payara/CachingProvider
 
-[2026-05-22T18:01:32.865-0300] [] [INFORMACIï¿½N] [] [fish.payara.nucleus.hazelcast.HazelcastCore] [tid: _ThreadID=38 _ThreadName=RunLevelControllerThread-1779483687486] [timeMillis: 1779483692865] [levelValue: 800] JSR107 Default Cache Manager Bound to JNDI at payara/CacheManager
+[2026-05-22T18:25:03.944-0300] [] [INFORMACIÓN] [] [fish.payara.nucleus.hazelcast.HazelcastCore] [tid: _ThreadID=37 _ThreadName=RunLevelControllerThread-1779485098348] [timeMillis: 1779485103944] [levelValue: 800] JSR107 Default Cache Manager Bound to JNDI at payara/CacheManager
 
-[2026-05-22T18:01:33.045-0300] [] [INFORMACIï¿½N] [NCLS-CORE-00101] [javax.enterprise.system.core] [tid: _ThreadID=38 _ThreadName=RunLevelControllerThread-1779483687486] [timeMillis: 1779483693045] [levelValue: 800] Network Listener http-listener started in: 12ms - bound to [/0.0.0.0:18082]
+[2026-05-22T18:25:04.116-0300] [] [INFORMACIÓN] [NCLS-CORE-00101] [javax.enterprise.system.core] [tid: _ThreadID=37 _ThreadName=RunLevelControllerThread-1779485098348] [timeMillis: 1779485104116] [levelValue: 800] Network Listener http-listener started in: 15ms - bound to [/0.0.0.0:18082]
 
-[2026-05-22T18:01:33.070-0300] [] [INFORMACIï¿½N] [NCLS-CORE-00058] [javax.enterprise.system.core] [tid: _ThreadID=38 _ThreadName=RunLevelControllerThread-1779483687486] [timeMillis: 1779483693070] [levelValue: 800] Network listener https-listener on port 8443 disabled per domain.xml
+[2026-05-22T18:25:04.136-0300] [] [INFORMACIÓN] [NCLS-CORE-00058] [javax.enterprise.system.core] [tid: _ThreadID=37 _ThreadName=RunLevelControllerThread-1779485098348] [timeMillis: 1779485104136] [levelValue: 800] Network listener https-listener on port 8443 disabled per domain.xml
 
-[2026-05-22T18:01:33.071-0300] [] [INFORMACIï¿½N] [NCLS-CORE-00087] [javax.enterprise.system.core] [tid: _ThreadID=38 _ThreadName=RunLevelControllerThread-1779483687486] [timeMillis: 1779483693071] [levelValue: 800] Grizzly 4.1.0 started in: 5.074ms - bound to [http-listener:18082]
+[2026-05-22T18:25:04.137-0300] [] [INFORMACIÓN] [NCLS-CORE-00087] [javax.enterprise.system.core] [tid: _ThreadID=37 _ThreadName=RunLevelControllerThread-1779485098348] [timeMillis: 1779485104137] [levelValue: 800] Grizzly 4.1.0 started in: 5.281ms - bound to [http-listener:18082]
 
-[2026-05-22T18:01:33.116-0300] [] [INFORMACIï¿½N] [] [io.opentelemetry.api.GlobalOpenTelemetry] [tid: _ThreadID=37 _ThreadName=RunLevelControllerThread-1779483687486] [timeMillis: 1779483693116] [levelValue: 800] AutoConfiguredOpenTelemetrySdk found on classpath but automatic configuration is disabled. To enable, run your JVM with -Dotel.java.global-autoconfigure.enabled=true
+[2026-05-22T18:25:04.234-0300] [] [INFORMACIÓN] [] [io.opentelemetry.api.GlobalOpenTelemetry] [tid: _ThreadID=36 _ThreadName=RunLevelControllerThread-1779485098342] [timeMillis: 1779485104234] [levelValue: 800] AutoConfiguredOpenTelemetrySdk found on classpath but automatic configuration is disabled. To enable, run your JVM with -Dotel.java.global-autoconfigure.enabled=true
 
-[2026-05-22T18:01:33.203-0300] [] [INFORMACIï¿½N] [] [fish.payara.nucleus.cluster.PayaraCluster] [tid: _ThreadID=96 _ThreadName=Executor-Service-2] [timeMillis: 1779483693203] [levelValue: 800] [[
+[2026-05-22T18:25:04.324-0300] [] [INFORMACIÓN] [] [fish.payara.nucleus.cluster.PayaraCluster] [tid: _ThreadID=99 _ThreadName=Executor-Service-5] [timeMillis: 1779485104324] [levelValue: 800] [[
   Data Grid Status
 Payara Data Grid State: DG Version: 5 DG Name: development DG Size: 1
 Instances: {
- DataGrid: development Name: Difficult-Stonefish Lite: false This: true UUID: 84ea7f85-615d-49f0-977a-1ea07cd0691d Address: /172.21.0.1:6900
+ DataGrid: development Name: Agreeable-Archerfish Lite: false This: true UUID: 778619b4-7152-4734-875a-ad2aee4f447f Address: /172.21.0.1:6900
 }]]
 
-[2026-05-22T18:01:33.205-0300] [] [INFORMACIï¿½N] [NCLS-CORE-00017] [javax.enterprise.system.core] [tid: _ThreadID=1 _ThreadName=main] [timeMillis: 1779483693205] [levelValue: 800] Payara Micro 7.2026.4 (7) startup time : Embedded (11.433ms), startup services(5.735ms), total(17.168ms)
+[2026-05-22T18:25:04.327-0300] [] [INFORMACIÓN] [NCLS-CORE-00017] [javax.enterprise.system.core] [tid: _ThreadID=1 _ThreadName=main] [timeMillis: 1779485104327] [levelValue: 800] Payara Micro 7.2026.4 (7) startup time : Embedded (11.375ms), startup services(5.992ms), total(17.367ms)
 
-[2026-05-22T18:01:33.343-0300] [] [INFORMACIï¿½N] [NCLS-JMX-00006] [javax.enterprise.system.jmx] [tid: _ThreadID=107 _ThreadName=Thread-6] [timeMillis: 1779483693343] [levelValue: 800] JMXStartupService has disabled JMXConnector system
+[2026-05-22T18:25:04.468-0300] [] [INFORMACIÓN] [NCLS-JMX-00006] [javax.enterprise.system.jmx] [tid: _ThreadID=108 _ThreadName=Thread-6] [timeMillis: 1779485104468] [levelValue: 800] JMXStartupService has disabled JMXConnector system
 
-[2026-05-22T18:01:34.681-0300] [] [ADVERTENCIA] [NCLS-SECURITY-01149] [javax.enterprise.system.core.security] [tid: _ThreadID=1 _ThreadName=main] [timeMillis: 1779483694681] [levelValue: 900] Policy provider configuration overridden by property jakarta.security.jacc.policy.provider with value null.
+[2026-05-22T18:25:05.785-0300] [] [ADVERTENCIA] [NCLS-SECURITY-01149] [javax.enterprise.system.core.security] [tid: _ThreadID=1 _ThreadName=main] [timeMillis: 1779485105785] [levelValue: 900] Policy provider configuration overridden by property jakarta.security.jacc.policy.provider with value null.
 
-[2026-05-22T18:01:34.683-0300] [] [ADVERTENCIA] [NCLS-SECURITY-01145] [javax.enterprise.system.core.security] [tid: _ThreadID=1 _ThreadName=main] [timeMillis: 1779483694683] [levelValue: 900] No policy provider defined. Will use the default JDK Policy implementation.
+[2026-05-22T18:25:05.806-0300] [] [ADVERTENCIA] [NCLS-SECURITY-01145] [javax.enterprise.system.core.security] [tid: _ThreadID=1 _ThreadName=main] [timeMillis: 1779485105806] [levelValue: 900] No policy provider defined. Will use the default JDK Policy implementation.
 
-[2026-05-22T18:01:34.685-0300] [] [INFORMACIï¿½N] [NCLS-SECURITY-01002] [javax.enterprise.system.core.security] [tid: _ThreadID=1 _ThreadName=main] [timeMillis: 1779483694685] [levelValue: 800] Java security manager is disabled.
+[2026-05-22T18:25:05.809-0300] [] [INFORMACIÓN] [NCLS-SECURITY-01002] [javax.enterprise.system.core.security] [tid: _ThreadID=1 _ThreadName=main] [timeMillis: 1779485105809] [levelValue: 800] Java security manager is disabled.
 
-[2026-05-22T18:01:34.685-0300] [] [INFORMACIï¿½N] [NCLS-SECURITY-01010] [javax.enterprise.system.core.security] [tid: _ThreadID=1 _ThreadName=main] [timeMillis: 1779483694685] [levelValue: 800] Entering Security Startup Service.
+[2026-05-22T18:25:05.809-0300] [] [INFORMACIÓN] [NCLS-SECURITY-01010] [javax.enterprise.system.core.security] [tid: _ThreadID=1 _ThreadName=main] [timeMillis: 1779485105809] [levelValue: 800] Entering Security Startup Service.
 
-[2026-05-22T18:01:34.718-0300] [] [INFORMACIï¿½N] [NCLS-SECURITY-01011] [javax.enterprise.system.core.security] [tid: _ThreadID=1 _ThreadName=main] [timeMillis: 1779483694718] [levelValue: 800] Security Service(s) started successfully.
+[2026-05-22T18:25:05.837-0300] [] [INFORMACIÓN] [NCLS-SECURITY-01011] [javax.enterprise.system.core.security] [tid: _ThreadID=1 _ThreadName=main] [timeMillis: 1779485105837] [levelValue: 800] Security Service(s) started successfully.
 
-[2026-05-22T18:01:35.172-0300] [] [INFORMACIï¿½N] [AS-WEB-GLUE-00198] [jakarta.enterprise.web] [tid: _ThreadID=1 _ThreadName=main] [timeMillis: 1779483695172] [levelValue: 800] Created HTTP listener http-listener on host/port 0.0.0.0:18082
+[2026-05-22T18:25:06.224-0300] [] [INFORMACIÓN] [AS-WEB-GLUE-00198] [jakarta.enterprise.web] [tid: _ThreadID=1 _ThreadName=main] [timeMillis: 1779485106224] [levelValue: 800] Created HTTP listener http-listener on host/port 0.0.0.0:18082
 
-[2026-05-22T18:01:35.199-0300] [] [INFORMACIï¿½N] [AS-WEB-GLUE-00200] [jakarta.enterprise.web] [tid: _ThreadID=1 _ThreadName=main] [timeMillis: 1779483695199] [levelValue: 800] Created virtual server server
+[2026-05-22T18:25:06.256-0300] [] [INFORMACIÓN] [AS-WEB-GLUE-00200] [jakarta.enterprise.web] [tid: _ThreadID=1 _ThreadName=main] [timeMillis: 1779485106256] [levelValue: 800] Created virtual server server
 
-[2026-05-22T18:01:35.571-0300] [] [INFORMACIï¿½N] [AS-WEB-GLUE-00201] [jakarta.enterprise.web] [tid: _ThreadID=1 _ThreadName=main] [timeMillis: 1779483695571] [levelValue: 800] Virtual server server loaded default web module
+[2026-05-22T18:25:06.606-0300] [] [INFORMACIÓN] [AS-WEB-GLUE-00201] [jakarta.enterprise.web] [tid: _ThreadID=1 _ThreadName=main] [timeMillis: 1779485106606] [levelValue: 800] Virtual server server loaded default web module
 
-[2026-05-22T18:01:37.086-0300] [] [ADVERTENCIA] [] [jakarta.enterprise.web.util] [tid: _ThreadID=1 _ThreadName=main] [timeMillis: 1779483697086] [levelValue: 900] The web application [unknown] registered the JDBC driver [org.postgresql.Driver] but failed to unregister it when the web application was stopped. To prevent a memory leak, the JDBC Driver has been forcibly unregistered.
+[2026-05-22T18:25:07.986-0300] [] [ADVERTENCIA] [] [jakarta.enterprise.web.util] [tid: _ThreadID=1 _ThreadName=main] [timeMillis: 1779485107986] [levelValue: 900] The web application [unknown] registered the JDBC driver [org.postgresql.Driver] but failed to unregister it when the web application was stopped. To prevent a memory leak, the JDBC Driver has been forcibly unregistered.
 
-[2026-05-22T18:01:37.125-0300] [] [ADVERTENCIA] [] [javax.enterprise.system.util] [tid: _ThreadID=1 _ThreadName=main] [timeMillis: 1779483697125] [levelValue: 900] [[
+[2026-05-22T18:25:08.008-0300] [] [ADVERTENCIA] [] [javax.enterprise.system.util] [tid: _ThreadID=1 _ThreadName=main] [timeMillis: 1779485108008] [levelValue: 900] [[
   Error clearing SLF4J cache
 java.lang.NullPointerException: Cannot invoke "java.lang.reflect.Field.set(Object, Object)" because the return value of "com.sun.enterprise.loader.CachingReflectionUtil.getField(java.lang.Class, String, boolean)" is null
 	at com.sun.enterprise.loader.CacheCleaner.clearSLF4jCache(CacheCleaner.java:111)
@@ -98,28 +98,28 @@ java.lang.NullPointerException: Cannot invoke "java.lang.reflect.Field.set(Objec
 	at fish.payara.micro.PayaraMicro.main(PayaraMicro.java:467)
 ]]
 
-[2026-05-22T18:01:37.151-0300] [] [INFO] [] [org.jboss.weld.Version] [tid: _ThreadID=1 _ThreadName=main] [timeMillis: 1779483697151] [levelValue: 800] WELD-000900: 6.0.4 (Final)
+[2026-05-22T18:25:08.032-0300] [] [INFO] [] [org.jboss.weld.Version] [tid: _ThreadID=1 _ThreadName=main] [timeMillis: 1779485108032] [levelValue: 800] WELD-000900: 6.0.4 (Final)
 
-[2026-05-22T18:01:39.050-0300] [] [INFORMACIï¿½N] [] [javax.enterprise.system.core] [tid: _ThreadID=1 _ThreadName=main] [timeMillis: 1779483699050] [levelValue: 800] payara-micro-0.1.0-SNAPSHOT was successfully deployed in 5.578 milliseconds.
+[2026-05-22T18:25:09.974-0300] [] [INFORMACIÓN] [] [javax.enterprise.system.core] [tid: _ThreadID=1 _ThreadName=main] [timeMillis: 1779485109974] [levelValue: 800] payara-micro-0.1.0-SNAPSHOT was successfully deployed in 5.375 milliseconds.
 
-[2026-05-22T18:01:39.077-0300] [] [INFORMACIï¿½N] [] [PayaraMicro] [tid: _ThreadID=1 _ThreadName=main] [timeMillis: 1779483699077] [levelValue: 800] Deployed 1 archive(s)
+[2026-05-22T18:25:09.997-0300] [] [INFORMACIÓN] [] [PayaraMicro] [tid: _ThreadID=1 _ThreadName=main] [timeMillis: 1779485109997] [levelValue: 800] Deployed 1 archive(s)
 
-[2026-05-22T18:01:39.121-0300] [] [INFORMACIï¿½N] [AS-WEB-GLUE-00130] [jakarta.enterprise.web] [tid: _ThreadID=1 _ThreadName=main] [timeMillis: 1779483699121] [levelValue: 800] Invalid Session Management Configuration for non-distributable app [payara-micro-0.1.0-SNAPSHOT] - defaulting to memory: persistence-type = [hazelcast] / persistenceFrequency = [web-method] / persistenceScope = [modified-session]
+[2026-05-22T18:25:10.042-0300] [] [INFORMACIÓN] [AS-WEB-GLUE-00130] [jakarta.enterprise.web] [tid: _ThreadID=1 _ThreadName=main] [timeMillis: 1779485110042] [levelValue: 800] Invalid Session Management Configuration for non-distributable app [payara-micro-0.1.0-SNAPSHOT] - defaulting to memory: persistence-type = [hazelcast] / persistenceFrequency = [web-method] / persistenceScope = [modified-session]
 
-[2026-05-22T18:01:39.206-0300] [] [INFORMACIï¿½N] [] [org.eclipse.krazo.servlet.KrazoContainerInitializer] [tid: _ThreadID=1 _ThreadName=main] [timeMillis: 1779483699206] [levelValue: 800] Eclipse Krazo version 4.0.1.payara-p1 started
+[2026-05-22T18:25:10.124-0300] [] [INFORMACIÓN] [] [org.eclipse.krazo.servlet.KrazoContainerInitializer] [tid: _ThreadID=1 _ThreadName=main] [timeMillis: 1779485110124] [levelValue: 800] Eclipse Krazo version 4.0.1.payara-p1 started
 
-[2026-05-22T18:01:39.281-0300] [] [INFORMACIï¿½N] [] [org.glassfish.soteria.servlet.SamRegistrationInstaller] [tid: _ThreadID=1 _ThreadName=main] [timeMillis: 1779483699281] [levelValue: 800] Initializing Soteria 4.0.1.payara-p1 for context ''
+[2026-05-22T18:25:10.229-0300] [] [INFORMACIÓN] [] [org.glassfish.soteria.servlet.SamRegistrationInstaller] [tid: _ThreadID=1 _ThreadName=main] [timeMillis: 1779485110229] [levelValue: 800] Initializing Soteria 4.0.1.payara-p1 for context ''
 
-[2026-05-22T18:01:39.779-0300] [] [INFORMACIï¿½N] [AS-WEB-GLUE-00172] [jakarta.enterprise.web] [tid: _ThreadID=1 _ThreadName=main] [timeMillis: 1779483699779] [levelValue: 800] Loading application [payara-micro-0.1.0-SNAPSHOT] at [/]
+[2026-05-22T18:25:10.690-0300] [] [INFORMACIÓN] [AS-WEB-GLUE-00172] [jakarta.enterprise.web] [tid: _ThreadID=1 _ThreadName=main] [timeMillis: 1779485110690] [levelValue: 800] Loading application [payara-micro-0.1.0-SNAPSHOT] at [/]
 
-[2026-05-22T18:01:39.829-0300] [] [INFORMACIï¿½N] [] [PayaraMicro] [tid: _ThreadID=1 _ThreadName=main] [timeMillis: 1779483699829] [levelValue: 800] {
+[2026-05-22T18:25:10.736-0300] [] [INFORMACIÓN] [] [PayaraMicro] [tid: _ThreadID=1 _ThreadName=main] [timeMillis: 1779485110736] [levelValue: 800] {
     "Instance Configuration": {
         "Host": "<host>.mshome.net",
         "Http Port(s)": "18082",
         "Https Port(s)": "",
-        "Instance Name": "Difficult-Stonefish",
+        "Instance Name": "Agreeable-Archerfish",
         "Instance Group": "MicroShoal",
-        "Hazelcast Member UUID": "84ea7f85-615d-49f0-977a-1ea07cd0691d",
+        "Hazelcast Member UUID": "778619b4-7152-4734-875a-ad2aee4f447f",
         "Deployed": [
             {
                 "Name": "payara-micro-0.1.0-SNAPSHOT",
@@ -130,7 +130,7 @@ java.lang.NullPointerException: Cannot invoke "java.lang.reflect.Field.set(Objec
     }
 }
 
-[2026-05-22T18:01:39.835-0300] [] [INFORMACIï¿½N] [] [PayaraMicro] [tid: _ThreadID=1 _ThreadName=main] [timeMillis: 1779483699835] [levelValue: 800]
+[2026-05-22T18:25:10.744-0300] [] [INFORMACIÓN] [] [PayaraMicro] [tid: _ThreadID=1 _ThreadName=main] [timeMillis: 1779485110744] [levelValue: 800]
 Payara Micro URLs:
 http://<host>.mshome.net:18082/
 
@@ -148,6 +148,6 @@ GET	/openapi/application.wadl
 
 
 
-[2026-05-22T18:01:39.835-0300] [] [INFORMACIï¿½N] [] [PayaraMicro] [tid: _ThreadID=1 _ThreadName=main] [timeMillis: 1779483699835] [levelValue: 800] Payara Micro 7.2026.4 (build 7) ready in 23.998 (ms)
+[2026-05-22T18:25:10.745-0300] [] [INFORMACIÓN] [] [PayaraMicro] [tid: _ThreadID=1 _ThreadName=main] [timeMillis: 1779485110745] [levelValue: 800] Payara Micro 7.2026.4 (build 7) ready in 24.010 (ms)
 
-[2026-05-22T18:01:39.937-0300] [] [ADVERTENCIA] [] [javax.enterprise.system.container.web.com.sun.web.security] [tid: _ThreadID=93 _ThreadName=http-thread-pool::http-listener(3)] [timeMillis: 1779483699937] [levelValue: 900] Context path from ServletContext:  differs from path from bundle: /
+[2026-05-22T18:25:10.818-0300] [] [ADVERTENCIA] [] [javax.enterprise.system.container.web.com.sun.web.security] [tid: _ThreadID=91 _ThreadName=http-thread-pool::http-listener(2)] [timeMillis: 1779485110818] [levelValue: 900] Context path from ServletContext:  differs from path from bundle: /

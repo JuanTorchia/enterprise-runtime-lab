@@ -6,13 +6,13 @@
   "scenario": "realistic-operational-day",
   "vus": 25,
   "run": 1,
-  "warmupDuration": "10s",
-  "duration": "20s",
+  "warmupDuration": "60s",
+  "duration": "180s",
   "operationsLimit": 100,
   "jvmArgs": [
     "-Xms512m",
     "-Xmx512m",
-    "-Xlog:gc*:file=<repo>/shared/report/raw/2026-05-22-payara-micro-phase4-large-realistic-operational-day-force-641824-76b77ba9dea34a52b7c71622414523e0-runtime-gc.log:time,uptime,level,tags"
+    "-Xlog:gc*:file=<repo>/shared/report/raw/2026-05-22-payara-micro-phase4-large-realistic-operational-day-force-630796-2e29ebce0ccb4483a3052f7fc817fdfe-runtime-gc.log:time,uptime,level,tags"
   ],
   "poolSettings": {
     "maximumPoolSize": 20,
@@ -22,7 +22,7 @@
     "maxLifetimeMs": 1800000
   },
   "environment": {
-    "capturedAt": "2026-05-22T20:52:19.1432596Z",
+    "capturedAt": "2026-05-22T21:25:15.4770784Z",
     "javaVersion": [
       "openjdk version \"21.0.10\" 2026-01-20 LTS",
       "OpenJDK Runtime Environment Temurin-21.0.10+7 (build 21.0.10+7-LTS)",
@@ -46,44 +46,46 @@
   "k6Path": "shared/report/raw/2026-05-22-payara-micro-phase4-large-realistic-operational-day-vu-25-run-1-k6.json",
   "postgresResetPath": "shared/report/raw/2026-05-22-payara-micro-phase4-large-realistic-operational-day-vu-25-run-1-postgres-reset.txt",
   "postgresStatsPath": "shared/report/raw/2026-05-22-payara-micro-phase4-large-realistic-operational-day-vu-25-run-1-postgres-stats.txt",
-  "gcLogPath": "shared/report/raw/2026-05-22-payara-micro-phase4-large-realistic-operational-day-force-641824-76b77ba9dea34a52b7c71622414523e0-runtime-gc.log",
-  "runtimeStdoutPath": "shared/report/raw/2026-05-22-payara-micro-phase4-large-realistic-operational-day-force-641824-76b77ba9dea34a52b7c71622414523e0-runtime-out.log",
-  "runtimeStderrPath": "shared/report/raw/2026-05-22-payara-micro-phase4-large-realistic-operational-day-force-641824-76b77ba9dea34a52b7c71622414523e0-runtime-err.log",
+  "gcLogPath": "shared/report/raw/2026-05-22-payara-micro-phase4-large-realistic-operational-day-force-630796-2e29ebce0ccb4483a3052f7fc817fdfe-runtime-gc.log",
+  "runtimeStdoutPath": "shared/report/raw/2026-05-22-payara-micro-phase4-large-realistic-operational-day-force-630796-2e29ebce0ccb4483a3052f7fc817fdfe-runtime-out.log",
+  "runtimeStderrPath": "shared/report/raw/2026-05-22-payara-micro-phase4-large-realistic-operational-day-force-630796-2e29ebce0ccb4483a3052f7fc817fdfe-runtime-err.log",
   "baseUrl": "http://host.docker.internal:18082",
   "useDockerK6": true,
-  "warmupStartedAt": "2026-05-22T20:54:30.5435586Z",
-  "warmupFinishedAt": "2026-05-22T20:54:42.5060467Z",
-  "k6StartedAt": "2026-05-22T20:54:44.5569425Z",
-  "k6FinishedAt": "2026-05-22T20:55:06.2521622Z",
+  "warmupStartedAt": "2026-05-22T22:30:08.2559838Z",
+  "warmupFinishedAt": "2026-05-22T22:31:15.2015531Z",
+  "warmupK6ExitCode": 0,
+  "k6StartedAt": "2026-05-22T22:31:21.732257Z",
+  "k6FinishedAt": "2026-05-22T22:34:27.9153134Z",
+  "k6ExitCode": 0,
   "rssBefore": {
     "runtime": "payara-micro",
     "port": 18082,
-    "rootProcessId": 625064,
+    "rootProcessId": 642016,
     "javaProcessCount": 1,
-    "rssMb": 626.3,
-    "sampledAt": "2026-05-22T20:54:44.5543938Z",
+    "rssMb": 672.1,
+    "sampledAt": "2026-05-22T22:31:21.7307524Z",
     "processes": [
       {
-        "processId": 642784,
+        "processId": 465708,
         "processName": "java",
-        "rssMb": 626.3
+        "rssMb": 672.1
       }
     ]
   },
   "rssAfter": {
     "runtime": "payara-micro",
     "port": 18082,
-    "rootProcessId": 625064,
+    "rootProcessId": 642016,
     "javaProcessCount": 1,
-    "rssMb": 648.5,
-    "sampledAt": "2026-05-22T20:55:06.8769631Z",
+    "rssMb": 693.8,
+    "sampledAt": "2026-05-22T22:34:29.0207862Z",
     "processes": [
       {
-        "processId": 642784,
+        "processId": 465708,
         "processName": "java",
-        "rssMb": 648.5
+        "rssMb": 693.8
       }
     ]
   },
-  "measuredAt": "2026-05-22T20:55:08.1719273Z"
+  "measuredAt": "2026-05-22T22:34:32.4510942Z"
 }
