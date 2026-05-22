@@ -121,14 +121,13 @@ function Assert-NewFile {
   }
 }
 
-function Prepare-OutputFile {
+function Assert-NewFiles {
   param(
-    [string]$Path,
-    [switch]$ForceOverwrite
+    [string[]]$Paths
   )
 
-  if ((Test-Path -LiteralPath $Path) -and $ForceOverwrite) {
-    Remove-Item -LiteralPath $Path -Force
+  foreach ($path in $Paths) {
+    Assert-NewFile -Path $path
   }
 }
 
@@ -155,6 +154,64 @@ function ConvertTo-RelativePath {
   }
 }
 
+function New-TempOutputPath {
+  param([string]$FinalPath)
+
+  $directory = Split-Path -Parent $FinalPath
+  $leaf = Split-Path -Leaf $FinalPath
+  $token = [Guid]::NewGuid().ToString("N")
+  return Join-Path $directory ".$leaf.$PID.$token.tmp"
+}
+
+function Remove-TempOutputs {
+  param([string[]]$Paths)
+
+  foreach ($path in $Paths) {
+    if (![string]::IsNullOrWhiteSpace($path) -and (Test-Path -LiteralPath $path)) {
+      Remove-Item -LiteralPath $path -Force -ErrorAction SilentlyContinue
+    }
+  }
+}
+
+function Publish-OutputBundle {
+  param(
+    [hashtable]$TempPaths,
+    [hashtable]$FinalPaths
+  )
+
+  $publishOrder = @("postgresReset", "k6", "postgresStats", "metadata")
+  $backupPaths = @{}
+  $publishedKeys = @()
+
+  try {
+    foreach ($key in $publishOrder) {
+      if (Test-Path -LiteralPath $FinalPaths[$key]) {
+        $backupPath = New-TempOutputPath "$($FinalPaths[$key]).backup"
+        Copy-Item -LiteralPath $FinalPaths[$key] -Destination $backupPath -Force
+        $backupPaths[$key] = $backupPath
+      }
+    }
+
+    foreach ($key in $publishOrder) {
+      Move-Item -LiteralPath $TempPaths[$key] -Destination $FinalPaths[$key] -Force
+      $publishedKeys += $key
+    }
+
+    Remove-TempOutputs -Paths @($backupPaths.Values)
+  } catch {
+    foreach ($key in $publishOrder) {
+      if ($backupPaths.ContainsKey($key)) {
+        Copy-Item -LiteralPath $backupPaths[$key] -Destination $FinalPaths[$key] -Force
+      } elseif (($publishedKeys -contains $key) -and (Test-Path -LiteralPath $FinalPaths[$key])) {
+        Remove-Item -LiteralPath $FinalPaths[$key] -Force -ErrorAction SilentlyContinue
+      }
+    }
+
+    Remove-TempOutputs -Paths @($backupPaths.Values)
+    throw
+  }
+}
+
 New-Item -ItemType Directory -Force -Path $rawOutputDir | Out-Null
 
 $selectedRuntimes = if ($Runtime -eq "all") {
@@ -163,12 +220,39 @@ $selectedRuntimes = if ($Runtime -eq "all") {
   @($Runtime)
 }
 
+if (!$Force) {
+  $preflightPaths = @()
+  foreach ($runtimeName in $selectedRuntimes) {
+    $runtimeLogPrefix = Join-Path $rawOutputDir "$DateStamp-$runtimeName-$Dataset-$Scenario"
+    $preflightPaths += Join-Path $rawOutputDir "$DateStamp-$runtimeName-$Dataset-$Scenario-runtime-gc.log"
+    $preflightPaths += "$runtimeLogPrefix-runtime-out.log"
+    $preflightPaths += "$runtimeLogPrefix-runtime-err.log"
+
+    foreach ($vus in $VuLevels) {
+      for ($run = 1; $run -le $Runs; $run++) {
+        $prefix = "$DateStamp-$runtimeName-$Dataset-$Scenario-vu-$vus-run-$run"
+        $preflightPaths += Join-Path $rawOutputDir "$prefix-k6.json"
+        $preflightPaths += Join-Path $rawOutputDir "$prefix-metadata.json"
+        $preflightPaths += Join-Path $rawOutputDir "$prefix-postgres-stats.txt"
+        $preflightPaths += Join-Path $rawOutputDir "$prefix-postgres-reset.txt"
+      }
+    }
+  }
+
+  Assert-NewFiles -Paths $preflightPaths
+}
+
 foreach ($runtimeName in $selectedRuntimes) {
   $port = $runtimePorts[$runtimeName]
   $operationsLimit = 100
   $baseUrl = if ($UseDockerK6) { "http://host.docker.internal:$port" } else { "http://localhost:$port" }
-  $runtimeLogPrefix = Join-Path $rawOutputDir "$DateStamp-$runtimeName-$Dataset-$Scenario"
-  $gcLogPath = Join-Path $rawOutputDir "$DateStamp-$runtimeName-$Dataset-$Scenario-runtime-gc.log"
+  $runtimePrefix = "$DateStamp-$runtimeName-$Dataset-$Scenario"
+  if ($Force) {
+    $runtimePrefix = "$runtimePrefix-force-$PID-$([Guid]::NewGuid().ToString("N"))"
+  }
+
+  $runtimeLogPrefix = Join-Path $rawOutputDir $runtimePrefix
+  $gcLogPath = "$runtimeLogPrefix-runtime-gc.log"
   $runtimeOutPath = "$runtimeLogPrefix-runtime-out.log"
   $runtimeErrPath = "$runtimeLogPrefix-runtime-err.log"
 
@@ -179,10 +263,6 @@ foreach ($runtimeName in $selectedRuntimes) {
   }
 
   Invoke-Native -FilePath (Join-Path $PSScriptRoot "init-db.ps1") -ArgumentList @("-Dataset", $Dataset)
-
-  Prepare-OutputFile -Path $gcLogPath -ForceOverwrite:$Force
-  Prepare-OutputFile -Path $runtimeOutPath -ForceOverwrite:$Force
-  Prepare-OutputFile -Path $runtimeErrPath -ForceOverwrite:$Force
 
   $gcLogPathForJvm = $gcLogPath.Replace("\", "/")
   $jvmArgs = @("-Xlog:gc*:file=$($gcLogPathForJvm):time,uptime,level,tags")
@@ -220,91 +300,105 @@ foreach ($runtimeName in $selectedRuntimes) {
         $metadataPath = Join-Path $rawOutputDir "$prefix-metadata.json"
         $postgresStatsPath = Join-Path $rawOutputDir "$prefix-postgres-stats.txt"
         $postgresResetPath = Join-Path $rawOutputDir "$prefix-postgres-reset.txt"
+        $finalPaths = @{
+          k6 = $k6Path
+          metadata = $metadataPath
+          postgresStats = $postgresStatsPath
+          postgresReset = $postgresResetPath
+        }
 
         if (!$Force) {
-          Assert-NewFile -Path $k6Path
-          Assert-NewFile -Path $metadataPath
-          Assert-NewFile -Path $postgresStatsPath
-          Assert-NewFile -Path $postgresResetPath
+          Assert-NewFiles -Paths @($k6Path, $metadataPath, $postgresStatsPath, $postgresResetPath)
         }
 
-        Invoke-Native -FilePath (Join-Path $PSScriptRoot "init-db.ps1") -ArgumentList @("-Dataset", $Dataset)
-
-        Prepare-OutputFile -Path $postgresResetPath -ForceOverwrite:$Force
-        Invoke-Native -FilePath (Join-Path $PSScriptRoot "capture-postgres-stats.ps1") -ArgumentList @(
-          "-OutputPath",
-          $postgresResetPath,
-          "-Reset",
-          "-Strict"
-        )
-
-        $rssBeforeJson = & (Join-Path $PSScriptRoot "capture-runtime-rss.ps1") `
-          -RootProcessId $runtimeProcess.Id `
-          -Runtime $runtimeName `
-          -Port $port
-        if ($LASTEXITCODE -ne 0) {
-          throw "capture-runtime-rss.ps1 failed before k6 with exit code $LASTEXITCODE"
-        }
-        $rssBefore = $rssBeforeJson | ConvertFrom-Json
-
-        $k6Args = @(
-          "-Scenario",
-          $Scenario,
-          "-BaseUrl",
-          $baseUrl,
-          "-SummaryPath",
-          $k6Path,
-          "-OperationsLimit",
-          "$operationsLimit",
-          "-Vus",
-          "$vus",
-          "-Duration",
-          $Duration
-        )
-        if ($UseDockerK6) {
-          $k6Args += "-UseDocker"
+        $tempPaths = @{
+          k6 = New-TempOutputPath $k6Path
+          metadata = New-TempOutputPath $metadataPath
+          postgresStats = New-TempOutputPath $postgresStatsPath
+          postgresReset = New-TempOutputPath $postgresResetPath
         }
 
-        Prepare-OutputFile -Path $k6Path -ForceOverwrite:$Force
-        Invoke-Native -FilePath (Join-Path $PSScriptRoot "run-k6.ps1") -ArgumentList $k6Args
+        try {
+          Invoke-Native -FilePath (Join-Path $PSScriptRoot "init-db.ps1") -ArgumentList @("-Dataset", $Dataset)
 
-        $rssAfterJson = & (Join-Path $PSScriptRoot "capture-runtime-rss.ps1") `
-          -RootProcessId $runtimeProcess.Id `
-          -Runtime $runtimeName `
-          -Port $port
-        if ($LASTEXITCODE -ne 0) {
-          throw "capture-runtime-rss.ps1 failed after k6 with exit code $LASTEXITCODE"
+          Invoke-Native -FilePath (Join-Path $PSScriptRoot "capture-postgres-stats.ps1") -ArgumentList @(
+            "-OutputPath",
+            $tempPaths.postgresReset,
+            "-Reset",
+            "-Strict"
+          )
+
+          $rssBeforeJson = & (Join-Path $PSScriptRoot "capture-runtime-rss.ps1") `
+            -RootProcessId $runtimeProcess.Id `
+            -Runtime $runtimeName `
+            -Port $port
+          if ($LASTEXITCODE -ne 0) {
+            throw "capture-runtime-rss.ps1 failed before k6 with exit code $LASTEXITCODE"
+          }
+          $rssBefore = $rssBeforeJson | ConvertFrom-Json
+
+          $k6Args = @(
+            "-Scenario",
+            $Scenario,
+            "-BaseUrl",
+            $baseUrl,
+            "-SummaryPath",
+            $tempPaths.k6,
+            "-OperationsLimit",
+            "$operationsLimit",
+            "-Vus",
+            "$vus",
+            "-Duration",
+            $Duration
+          )
+          if ($UseDockerK6) {
+            $k6Args += "-UseDocker"
+          }
+
+          Invoke-Native -FilePath (Join-Path $PSScriptRoot "run-k6.ps1") -ArgumentList $k6Args
+
+          $rssAfterJson = & (Join-Path $PSScriptRoot "capture-runtime-rss.ps1") `
+            -RootProcessId $runtimeProcess.Id `
+            -Runtime $runtimeName `
+            -Port $port
+          if ($LASTEXITCODE -ne 0) {
+            throw "capture-runtime-rss.ps1 failed after k6 with exit code $LASTEXITCODE"
+          }
+          $rssAfter = $rssAfterJson | ConvertFrom-Json
+
+          Invoke-Native -FilePath (Join-Path $PSScriptRoot "capture-postgres-stats.ps1") -ArgumentList @(
+            "-OutputPath",
+            $tempPaths.postgresStats,
+            "-Strict"
+          )
+
+          [pscustomobject]@{
+            runtime = $runtimeName
+            port = $port
+            dataset = $Dataset
+            scenario = $Scenario
+            vus = $vus
+            run = $run
+            duration = $Duration
+            k6Path = ConvertTo-RelativePath $k6Path
+            postgresResetPath = ConvertTo-RelativePath $postgresResetPath
+            postgresStatsPath = ConvertTo-RelativePath $postgresStatsPath
+            gcLogPath = ConvertTo-RelativePath $gcLogPath
+            runtimeStdoutPath = ConvertTo-RelativePath $runtimeOutPath
+            runtimeStderrPath = ConvertTo-RelativePath $runtimeErrPath
+            baseUrl = $baseUrl
+            operationsLimit = $operationsLimit
+            useDockerK6 = [bool]$UseDockerK6
+            rssBefore = $rssBefore
+            rssAfter = $rssAfter
+            measuredAt = (Get-Date).ToUniversalTime().ToString("o")
+          } | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath $tempPaths.metadata
+
+          Publish-OutputBundle -TempPaths $tempPaths -FinalPaths $finalPaths
+        } catch {
+          Remove-TempOutputs -Paths @($tempPaths.Values)
+          throw
         }
-        $rssAfter = $rssAfterJson | ConvertFrom-Json
-
-        Prepare-OutputFile -Path $postgresStatsPath -ForceOverwrite:$Force
-        Invoke-Native -FilePath (Join-Path $PSScriptRoot "capture-postgres-stats.ps1") -ArgumentList @(
-          "-OutputPath",
-          $postgresStatsPath,
-          "-Strict"
-        )
-
-        [pscustomobject]@{
-          runtime = $runtimeName
-          port = $port
-          dataset = $Dataset
-          scenario = $Scenario
-          vus = $vus
-          run = $run
-          duration = $Duration
-          k6Path = ConvertTo-RelativePath $k6Path
-          postgresResetPath = ConvertTo-RelativePath $postgresResetPath
-          postgresStatsPath = ConvertTo-RelativePath $postgresStatsPath
-          gcLogPath = ConvertTo-RelativePath $gcLogPath
-          runtimeStdoutPath = ConvertTo-RelativePath $runtimeOutPath
-          runtimeStderrPath = ConvertTo-RelativePath $runtimeErrPath
-          baseUrl = $baseUrl
-          operationsLimit = $operationsLimit
-          useDockerK6 = [bool]$UseDockerK6
-          rssBefore = $rssBefore
-          rssAfter = $rssAfter
-          measuredAt = (Get-Date).ToUniversalTime().ToString("o")
-        } | ConvertTo-Json -Depth 8 | Set-Content -Path $metadataPath
       }
     }
   } finally {
