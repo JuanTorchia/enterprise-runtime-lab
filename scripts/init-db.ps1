@@ -34,8 +34,5 @@ Get-Content $seed | docker exec -i enterprise-runtime-lab-postgres psql -v ON_ER
 Assert-NativeSuccess "database seed"
 docker exec enterprise-runtime-lab-postgres psql -v ON_ERROR_STOP=1 -U shipments -d shipments -c "SELECT COUNT(*) AS shipments FROM shipment;"
 Assert-NativeSuccess "shipment count query"
-$pgStatStatementsCheck = docker exec enterprise-runtime-lab-postgres psql -v ON_ERROR_STOP=1 -U shipments -d shipments -At -c "SELECT CASE WHEN to_regclass('pg_stat_statements') IS NULL THEN 'missing' ELSE 'available' END;"
-Assert-NativeSuccess "pg_stat_statements availability query"
-if (($pgStatStatementsCheck -join "").Trim() -ne "available") {
-  throw "pg_stat_statements is not available. Recreate the PostgreSQL container so shared_preload_libraries takes effect."
-}
+docker exec enterprise-runtime-lab-postgres psql -v ON_ERROR_STOP=1 -U shipments -d shipments -c "SELECT pg_stat_statements_reset();"
+Assert-NativeSuccess "pg_stat_statements usability query"

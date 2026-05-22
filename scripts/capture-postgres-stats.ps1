@@ -6,6 +6,7 @@ param(
 
 $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $PSScriptRoot
+$composeFile = Join-Path $root "docker-compose.yml"
 
 if ([System.IO.Path]::IsPathRooted($OutputPath)) {
   $fullOutputPath = $OutputPath
@@ -21,7 +22,7 @@ if (![string]::IsNullOrWhiteSpace($outputDirectory)) {
 function Invoke-PostgresScalar {
   param([string]$Sql)
 
-  $output = docker compose -p enterprise-runtime-lab exec -T postgres psql -v ON_ERROR_STOP=1 -U shipments -d shipments -At -c $Sql 2>&1
+  $output = docker compose -f $composeFile -p enterprise-runtime-lab exec -T postgres psql -v ON_ERROR_STOP=1 -U shipments -d shipments -At -c $Sql 2>&1
   if ($LASTEXITCODE -ne 0) {
     throw "PostgreSQL command failed: $($output -join ' ')"
   }
@@ -43,10 +44,7 @@ function Write-UnavailableNote {
 }
 
 try {
-  $availability = Invoke-PostgresScalar "SELECT CASE WHEN to_regclass('pg_stat_statements') IS NULL THEN 'unavailable' ELSE 'available' END;"
-  if ($availability -ne "available") {
-    throw "The pg_stat_statements relation is not available in the shipments database."
-  }
+  Invoke-PostgresScalar "SELECT count(*) FROM pg_stat_statements;" | Out-Null
 
   if ($Reset) {
     Invoke-PostgresScalar "SELECT pg_stat_statements_reset();" | Out-Null
@@ -72,7 +70,7 @@ ORDER BY total_exec_time DESC
 LIMIT 20;
 "@
 
-$statsOutput = docker compose -p enterprise-runtime-lab exec -T postgres psql -v ON_ERROR_STOP=1 -U shipments -d shipments -c $query 2>&1
+$statsOutput = docker compose -f $composeFile -p enterprise-runtime-lab exec -T postgres psql -v ON_ERROR_STOP=1 -U shipments -d shipments -c $query 2>&1
 
 if ($LASTEXITCODE -ne 0) {
   if ($Strict) {
