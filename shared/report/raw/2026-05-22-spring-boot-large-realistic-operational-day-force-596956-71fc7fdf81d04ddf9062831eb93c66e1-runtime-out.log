@@ -8,7 +8,7 @@
 
  :: Spring Boot ::                (v3.3.5)
 
-2026-05-22T02:15:14.061-03:00  INFO 596328 --- [shipment-intelligence-spring-boot] [           main] d.j.l.s.SpringBootShipmentApplication    : Starting SpringBootShipmentApplication using Java 22.0.2 with PID 596328 (C:\Users\jstor\develop\enterprise-runtime-lab\.worktrees\phase-3-causal-analysis\apps\spring-boot\target\spring-boot-0.1.0-SNAPSHOT.jar started by jstor in C:\Users\jstor\develop\enterprise-runtime-lab\.worktrees\phase-3-causal-analysis)
+2026-05-22T02:15:14.061-03:00  INFO 596328 --- [shipment-intelligence-spring-boot] [           main] d.j.l.s.SpringBootShipmentApplication    : Starting SpringBootShipmentApplication using Java 22.0.2 with PID 596328 (<repo>\apps\spring-boot\target\spring-boot-0.1.0-SNAPSHOT.jar started by jstor in <repo>)
 2026-05-22T02:15:14.071-03:00  INFO 596328 --- [shipment-intelligence-spring-boot] [           main] d.j.l.s.SpringBootShipmentApplication    : No active profile set, falling back to 1 default profile: "default"
 2026-05-22T02:15:15.629-03:00  INFO 596328 --- [shipment-intelligence-spring-boot] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 18080 (http)
 2026-05-22T02:15:15.645-03:00  INFO 596328 --- [shipment-intelligence-spring-boot] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
