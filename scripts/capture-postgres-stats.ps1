@@ -31,7 +31,7 @@ function Write-UnavailableNote {
 }
 
 $availabilitySql = "SELECT CASE WHEN to_regclass('pg_stat_statements') IS NULL THEN 'unavailable' ELSE 'available' END;"
-$availabilityOutput = docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U shipments -d shipments -At -c $availabilitySql 2>&1
+$availabilityOutput = docker compose -p enterprise-runtime-lab exec -T postgres psql -v ON_ERROR_STOP=1 -U shipments -d shipments -At -c $availabilitySql 2>&1
 
 if ($LASTEXITCODE -ne 0) {
   Write-UnavailableNote "Could not check pg_stat_statements: $($availabilityOutput -join ' ')"
@@ -54,7 +54,7 @@ ORDER BY total_exec_time DESC
 LIMIT 20;
 "@
 
-$statsOutput = docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U shipments -d shipments -c $query 2>&1
+$statsOutput = docker compose -p enterprise-runtime-lab exec -T postgres psql -v ON_ERROR_STOP=1 -U shipments -d shipments -c $query 2>&1
 
 if ($LASTEXITCODE -ne 0) {
   Write-UnavailableNote "Could not query pg_stat_statements: $($statsOutput -join ' ')"

@@ -22,7 +22,7 @@ if (!(Test-Path $seed)) {
   throw "Seed file not found: $seed"
 }
 
-docker compose up -d postgres
+docker compose -p enterprise-runtime-lab up -d postgres
 Assert-NativeSuccess "docker compose up"
 docker exec enterprise-runtime-lab-postgres sh -c "until pg_isready -U shipments -d shipments; do sleep 1; done"
 Assert-NativeSuccess "postgres readiness check"
