@@ -4,7 +4,18 @@ param(
 
 $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $PSScriptRoot
-$files = Get-ChildItem -Path (Join-Path $root $Pattern) -ErrorAction SilentlyContinue | Sort-Object Name
+$fullPatternPath = if ([System.IO.Path]::IsPathRooted($Pattern)) {
+  $Pattern
+} else {
+  Join-Path $root $Pattern
+}
+
+$patternDirectory = Split-Path -Parent $fullPatternPath
+if (!(Test-Path -LiteralPath $patternDirectory -PathType Container)) {
+  throw "Phase 3 raw directory does not exist: $patternDirectory"
+}
+
+$files = Get-ChildItem -Path $fullPatternPath | Sort-Object Name
 
 function Median {
   param([double[]]$Values)
@@ -34,6 +45,45 @@ function FailedRate {
   return 0
 }
 
+function Get-RequiredValue {
+  param(
+    $Object,
+    [string]$FieldPath,
+    [string]$SourcePath
+  )
+
+  $current = $Object
+  foreach ($field in ($FieldPath -split "\.")) {
+    if ($null -eq $current) {
+      throw "Missing required field '$FieldPath' in '$SourcePath'."
+    }
+
+    $property = $current.PSObject.Properties[$field]
+    if ($null -eq $property -or $null -eq $property.Value) {
+      throw "Missing required field '$FieldPath' in '$SourcePath'."
+    }
+
+    $current = $property.Value
+  }
+
+  return $current
+}
+
+function Get-RequiredString {
+  param(
+    $Object,
+    [string]$FieldPath,
+    [string]$SourcePath
+  )
+
+  $value = Get-RequiredValue -Object $Object -FieldPath $FieldPath -SourcePath $SourcePath
+  if ([string]::IsNullOrWhiteSpace([string]$value)) {
+    throw "Missing required field '$FieldPath' in '$SourcePath'."
+  }
+
+  return [string]$value
+}
+
 function Resolve-RepoPath {
   param([string]$Path)
 
@@ -51,21 +101,27 @@ function Resolve-RepoPath {
 
 $records = foreach ($file in $files) {
   $metadata = Get-Content -Raw -LiteralPath $file.FullName | ConvertFrom-Json
-  $k6Path = Resolve-RepoPath $metadata.k6Path
+  $runtime = Get-RequiredString -Object $metadata -FieldPath "runtime" -SourcePath $file.FullName
+  $vus = Get-RequiredValue -Object $metadata -FieldPath "vus" -SourcePath $file.FullName
+  $run = Get-RequiredValue -Object $metadata -FieldPath "run" -SourcePath $file.FullName
+  $k6Path = Resolve-RepoPath (Get-RequiredString -Object $metadata -FieldPath "k6Path" -SourcePath $file.FullName)
+  $rssBeforeMb = Get-RequiredValue -Object $metadata -FieldPath "rssBefore.rssMb" -SourcePath $file.FullName
+  $rssAfterMb = Get-RequiredValue -Object $metadata -FieldPath "rssAfter.rssMb" -SourcePath $file.FullName
   $k6 = Get-Content -Raw -LiteralPath $k6Path | ConvertFrom-Json
+  $httpFailed = Get-RequiredValue -Object $k6 -FieldPath "metrics.http_req_failed" -SourcePath $k6Path
 
   [pscustomobject]@{
-    runtime = $metadata.runtime
-    vus = [int]$metadata.vus
-    run = [int]$metadata.run
-    p50 = [double]$k6.metrics.http_req_duration.med
-    p95 = [double]$k6.metrics.http_req_duration.'p(95)'
-    p99 = [double]$k6.metrics.http_req_duration.'p(99)'
-    rps = [double]$k6.metrics.http_reqs.rate
-    errorRate = (FailedRate $k6.metrics.http_req_failed) * 100
-    checkFailures = [int]$k6.metrics.checks.fails
-    rssBeforeMb = [double]$metadata.rssBefore.rssMb
-    rssAfterMb = [double]$metadata.rssAfter.rssMb
+    runtime = $runtime
+    vus = [int]$vus
+    run = [int]$run
+    p50 = [double](Get-RequiredValue -Object $k6 -FieldPath "metrics.http_req_duration.med" -SourcePath $k6Path)
+    p95 = [double](Get-RequiredValue -Object $k6 -FieldPath "metrics.http_req_duration.p(95)" -SourcePath $k6Path)
+    p99 = [double](Get-RequiredValue -Object $k6 -FieldPath "metrics.http_req_duration.p(99)" -SourcePath $k6Path)
+    rps = [double](Get-RequiredValue -Object $k6 -FieldPath "metrics.http_reqs.rate" -SourcePath $k6Path)
+    errorRate = (FailedRate $httpFailed) * 100
+    checkFailures = [int](Get-RequiredValue -Object $k6 -FieldPath "metrics.checks.fails" -SourcePath $k6Path)
+    rssBeforeMb = [double]$rssBeforeMb
+    rssAfterMb = [double]$rssAfterMb
   }
 }
 
