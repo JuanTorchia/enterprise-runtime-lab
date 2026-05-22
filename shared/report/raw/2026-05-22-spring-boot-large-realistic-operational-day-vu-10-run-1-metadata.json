@@ -1,0 +1,49 @@
+{
+  "runtime": "spring-boot",
+  "port": 18080,
+  "dataset": "large",
+  "scenario": "realistic-operational-day",
+  "vus": 10,
+  "run": 1,
+  "duration": "15s",
+  "k6Path": "C:\\Users\\jstor\\develop\\enterprise-runtime-lab\\.worktrees\\phase-3-causal-analysis\\shared\\report\\raw\\2026-05-22-spring-boot-large-realistic-operational-day-vu-10-run-1-k6.json",
+  "postgresResetPath": "C:\\Users\\jstor\\develop\\enterprise-runtime-lab\\.worktrees\\phase-3-causal-analysis\\shared\\report\\raw\\2026-05-22-spring-boot-large-realistic-operational-day-vu-10-run-1-postgres-reset.txt",
+  "postgresStatsPath": "C:\\Users\\jstor\\develop\\enterprise-runtime-lab\\.worktrees\\phase-3-causal-analysis\\shared\\report\\raw\\2026-05-22-spring-boot-large-realistic-operational-day-vu-10-run-1-postgres-stats.txt",
+  "gcLogPath": ".\\shared\\report\\raw\\2026-05-22-spring-boot-large-realistic-operational-day-runtime-gc.log",
+  "runtimeStdoutPath": ".\\shared\\report\\raw\\2026-05-22-spring-boot-large-realistic-operational-day-runtime-out.log",
+  "runtimeStderrPath": ".\\shared\\report\\raw\\2026-05-22-spring-boot-large-realistic-operational-day-runtime-err.log",
+  "baseUrl": "http://host.docker.internal:18080",
+  "operationsLimit": 100,
+  "useDockerK6": true,
+  "rssBefore": {
+    "runtime": "spring-boot",
+    "port": 18080,
+    "rootProcessId": 585576,
+    "javaProcessCount": 1,
+    "rssMb": 174.3,
+    "sampledAt": "2026-05-22T04:37:11.3591961Z",
+    "processes": [
+      {
+        "processId": 481856,
+        "processName": "java",
+        "rssMb": 174.3
+      }
+    ]
+  },
+  "rssAfter": {
+    "runtime": "spring-boot",
+    "port": 18080,
+    "rootProcessId": 585576,
+    "javaProcessCount": 1,
+    "rssMb": 219.9,
+    "sampledAt": "2026-05-22T04:37:28.5682588Z",
+    "processes": [
+      {
+        "processId": 481856,
+        "processName": "java",
+        "rssMb": 219.9
+      }
+    ]
+  },
+  "measuredAt": "2026-05-22T04:37:29.7728314Z"
+}
