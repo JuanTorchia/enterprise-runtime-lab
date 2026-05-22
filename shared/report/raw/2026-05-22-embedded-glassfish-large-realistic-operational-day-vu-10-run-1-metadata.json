@@ -1,0 +1,51 @@
+{
+  "runtime": "embedded-glassfish",
+  "port": 18081,
+  "dataset": "large",
+  "scenario": "realistic-operational-day",
+  "vus": 10,
+  "run": 1,
+  "duration": "30s",
+  "k6Path": "shared/report/raw/2026-05-22-embedded-glassfish-large-realistic-operational-day-vu-10-run-1-k6.json",
+  "postgresResetPath": "shared/report/raw/2026-05-22-embedded-glassfish-large-realistic-operational-day-vu-10-run-1-postgres-reset.txt",
+  "postgresStatsPath": "shared/report/raw/2026-05-22-embedded-glassfish-large-realistic-operational-day-vu-10-run-1-postgres-stats.txt",
+  "gcLogPath": "shared/report/raw/2026-05-22-embedded-glassfish-large-realistic-operational-day-force-596956-366b4d7f06924d38b2f3b0f5a953739e-runtime-gc.log",
+  "runtimeStdoutPath": "shared/report/raw/2026-05-22-embedded-glassfish-large-realistic-operational-day-force-596956-366b4d7f06924d38b2f3b0f5a953739e-runtime-out.log",
+  "runtimeStderrPath": "shared/report/raw/2026-05-22-embedded-glassfish-large-realistic-operational-day-force-596956-366b4d7f06924d38b2f3b0f5a953739e-runtime-err.log",
+  "baseUrl": "http://host.docker.internal:18081",
+  "operationsLimit": 100,
+  "useDockerK6": true,
+  "k6StartedAt": "2026-05-22T05:32:01.8421132Z",
+  "k6FinishedAt": "2026-05-22T05:32:33.5378065Z",
+  "rssBefore": {
+    "runtime": "embedded-glassfish",
+    "port": 18081,
+    "rootProcessId": 584808,
+    "javaProcessCount": 1,
+    "rssMb": 279.0,
+    "sampledAt": "2026-05-22T05:32:01.8415355Z",
+    "processes": [
+      {
+        "processId": 595972,
+        "processName": "java",
+        "rssMb": 279.0
+      }
+    ]
+  },
+  "rssAfter": {
+    "runtime": "embedded-glassfish",
+    "port": 18081,
+    "rootProcessId": 584808,
+    "javaProcessCount": 1,
+    "rssMb": 346.7,
+    "sampledAt": "2026-05-22T05:32:34.0057399Z",
+    "processes": [
+      {
+        "processId": 595972,
+        "processName": "java",
+        "rssMb": 346.7
+      }
+    ]
+  },
+  "measuredAt": "2026-05-22T05:32:35.0598847Z"
+}

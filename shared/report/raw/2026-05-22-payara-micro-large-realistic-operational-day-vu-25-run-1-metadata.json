@@ -1,0 +1,51 @@
+{
+  "runtime": "payara-micro",
+  "port": 18082,
+  "dataset": "large",
+  "scenario": "realistic-operational-day",
+  "vus": 25,
+  "run": 1,
+  "duration": "30s",
+  "k6Path": "shared/report/raw/2026-05-22-payara-micro-large-realistic-operational-day-vu-25-run-1-k6.json",
+  "postgresResetPath": "shared/report/raw/2026-05-22-payara-micro-large-realistic-operational-day-vu-25-run-1-postgres-reset.txt",
+  "postgresStatsPath": "shared/report/raw/2026-05-22-payara-micro-large-realistic-operational-day-vu-25-run-1-postgres-stats.txt",
+  "gcLogPath": "shared/report/raw/2026-05-22-payara-micro-large-realistic-operational-day-force-596956-18566376463d47ac8dfa6b6dd3672bd5-runtime-gc.log",
+  "runtimeStdoutPath": "shared/report/raw/2026-05-22-payara-micro-large-realistic-operational-day-force-596956-18566376463d47ac8dfa6b6dd3672bd5-runtime-out.log",
+  "runtimeStderrPath": "shared/report/raw/2026-05-22-payara-micro-large-realistic-operational-day-force-596956-18566376463d47ac8dfa6b6dd3672bd5-runtime-err.log",
+  "baseUrl": "http://host.docker.internal:18082",
+  "operationsLimit": 100,
+  "useDockerK6": true,
+  "k6StartedAt": "2026-05-22T05:51:29.8925920Z",
+  "k6FinishedAt": "2026-05-22T05:52:01.5663002Z",
+  "rssBefore": {
+    "runtime": "payara-micro",
+    "port": 18082,
+    "rootProcessId": 574316,
+    "javaProcessCount": 1,
+    "rssMb": 440.4,
+    "sampledAt": "2026-05-22T05:51:29.8923796Z",
+    "processes": [
+      {
+        "processId": 594428,
+        "processName": "java",
+        "rssMb": 440.4
+      }
+    ]
+  },
+  "rssAfter": {
+    "runtime": "payara-micro",
+    "port": 18082,
+    "rootProcessId": 574316,
+    "javaProcessCount": 1,
+    "rssMb": 447.8,
+    "sampledAt": "2026-05-22T05:52:01.9963119Z",
+    "processes": [
+      {
+        "processId": 594428,
+        "processName": "java",
+        "rssMb": 447.8
+      }
+    ]
+  },
+  "measuredAt": "2026-05-22T05:52:03.0995617Z"
+}
