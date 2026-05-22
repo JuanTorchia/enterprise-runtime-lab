@@ -68,6 +68,7 @@ Additional run, 2026-05-22:
 - Runs: 3 per runtime/VU pair, 36 measured runs total
 - Duration: 30 seconds per measured run
 - Attribution: `pg_stat_statements` reset per run, before/after RSS sampling, runtime stdout/stderr, and JVM GC logs
+- Runtime JVM observed in Phase 3 logs: Java 22.0.2
 - PostgreSQL container: `pg_stat_statements` preloaded, `/dev/shm` increased to 512 MB after an initial 50 VU run exposed PostgreSQL shared-memory exhaustion
 - Execution shape: packaged runtimes, one runtime active at a time, Dockerized k6
 
@@ -189,11 +190,11 @@ RSS was sampled before and after each k6 run. GC logs were captured per runtime 
 
 The RSS pattern is stable after warmup:
 
-- Spring Boot: lowest median RSS, roughly 222-265 MB before each measured run.
-- Embedded GlassFish: middle RSS, roughly 333-361 MB before each measured run.
-- Payara Micro: highest RSS, roughly 424-452 MB before each measured run.
+- Spring Boot: lowest median RSS, roughly 212-265 MB before each measured run.
+- Embedded GlassFish: middle RSS, roughly 279-361 MB before each measured run.
+- Payara Micro: highest RSS, roughly 422-452 MB before each measured run.
 
-GC logging confirms all runtimes used the same JVM heap defaults on this machine: G1, 512 MB initial heap, and 8,176 MB max heap. No full GC was observed in the reviewed runtime logs.
+GC logging confirms all runtimes used Java 22.0.2 and the same JVM heap defaults on this machine: G1, 512 MB initial heap, and 8,176 MB max heap. No full GC was observed in the reviewed runtime logs.
 
 Runtime stderr is not perfectly clean. Payara Micro reports that this Java version is unsupported and logs an SLF4J cache clearing `NullPointerException`. Embedded GlassFish logs `SEVERE: Error adding HttpProbes`. k6 still recorded zero HTTP errors and zero check failures, but these stderr entries matter for a fair article: they should be disclosed and followed up with a rerun on a vendor-supported JDK before making production-grade claims.
 
