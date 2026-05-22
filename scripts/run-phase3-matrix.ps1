@@ -149,7 +149,15 @@ function ConvertTo-RelativePath {
 
   $fullRoot = [System.IO.Path]::GetFullPath($root)
   $fullPath = [System.IO.Path]::GetFullPath($Path)
-  return [System.IO.Path]::GetRelativePath($fullRoot, $fullPath).Replace("\", "/")
+
+  if (!$fullRoot.EndsWith([System.IO.Path]::DirectorySeparatorChar) -and !$fullRoot.EndsWith([System.IO.Path]::AltDirectorySeparatorChar)) {
+    $fullRoot = "$fullRoot$([System.IO.Path]::DirectorySeparatorChar)"
+  }
+
+  $rootUri = New-Object System.Uri($fullRoot)
+  $pathUri = New-Object System.Uri($fullPath)
+  $relativePath = [System.Uri]::UnescapeDataString($rootUri.MakeRelativeUri($pathUri).ToString())
+  return $relativePath.Replace("\", "/")
 }
 
 function Invoke-WarmUpRequest {
