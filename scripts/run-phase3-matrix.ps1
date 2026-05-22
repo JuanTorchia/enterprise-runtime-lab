@@ -147,10 +147,31 @@ function Invoke-Native {
 function ConvertTo-RelativePath {
   param([string]$Path)
 
+  $fullRoot = [System.IO.Path]::GetFullPath($root)
+  $fullPath = [System.IO.Path]::GetFullPath($Path)
+  return [System.IO.Path]::GetRelativePath($fullRoot, $fullPath).Replace("\", "/")
+}
+
+function Invoke-WarmUpRequest {
+  param(
+    [string]$RuntimeName,
+    [int]$Port
+  )
+
+  $warmUpUrl = "http://localhost:$Port/shipments/TRK-00000001"
+
   try {
-    return Resolve-Path -LiteralPath $Path -Relative
+    $response = Invoke-WebRequest -UseBasicParsing -Uri $warmUpUrl -TimeoutSec 10
   } catch {
-    return $Path
+    $message = $_.Exception.Message
+    if ($null -ne $_.Exception.Response -and $null -ne $_.Exception.Response.StatusCode) {
+      $message = "HTTP status $([int]$_.Exception.Response.StatusCode)"
+    }
+    throw "$RuntimeName warm-up request failed for $warmUpUrl. Last observed: $message"
+  }
+
+  if ($response.StatusCode -ne 200) {
+    throw "$RuntimeName warm-up request failed for $warmUpUrl. Expected HTTP 200, got HTTP $($response.StatusCode)."
   }
 }
 
@@ -320,6 +341,7 @@ foreach ($runtimeName in $selectedRuntimes) {
 
         try {
           Invoke-Native -FilePath (Join-Path $PSScriptRoot "init-db.ps1") -ArgumentList @("-Dataset", $Dataset)
+          Invoke-WarmUpRequest -RuntimeName $runtimeName -Port $port
 
           Invoke-Native -FilePath (Join-Path $PSScriptRoot "capture-postgres-stats.ps1") -ArgumentList @(
             "-OutputPath",
@@ -355,7 +377,9 @@ foreach ($runtimeName in $selectedRuntimes) {
             $k6Args += "-UseDocker"
           }
 
+          $k6StartedAt = (Get-Date).ToUniversalTime().ToString("o")
           Invoke-Native -FilePath (Join-Path $PSScriptRoot "run-k6.ps1") -ArgumentList $k6Args
+          $k6FinishedAt = (Get-Date).ToUniversalTime().ToString("o")
 
           $rssAfterJson = & (Join-Path $PSScriptRoot "capture-runtime-rss.ps1") `
             -RootProcessId $runtimeProcess.Id `
@@ -389,6 +413,8 @@ foreach ($runtimeName in $selectedRuntimes) {
             baseUrl = $baseUrl
             operationsLimit = $operationsLimit
             useDockerK6 = [bool]$UseDockerK6
+            k6StartedAt = $k6StartedAt
+            k6FinishedAt = $k6FinishedAt
             rssBefore = $rssBefore
             rssAfter = $rssAfter
             measuredAt = (Get-Date).ToUniversalTime().ToString("o")
