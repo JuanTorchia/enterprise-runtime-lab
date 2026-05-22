@@ -221,6 +221,7 @@ function Sanitize-LogFile {
   $escapedRootUnix = [regex]::Escape($root.Replace("\", "/"))
   $escapedUserProfile = [regex]::Escape($env:USERPROFILE)
   $escapedUserProfileUnix = [regex]::Escape($env:USERPROFILE.Replace("\", "/"))
+  $escapedUserName = [regex]::Escape($env:USERNAME)
   $escapedTempAlias = [regex]::Escape("<user-home>\AppData\Local\Temp")
   $escapedTempAliasUnix = [regex]::Escape("<user-home>/AppData/Local/Temp")
   $machineName = [regex]::Escape($env:COMPUTERNAME)
@@ -230,6 +231,7 @@ function Sanitize-LogFile {
     -replace $escapedRootUnix, "<repo>" `
     -replace $escapedUserProfile, "<user-home>" `
     -replace $escapedUserProfileUnix, "<user-home>" `
+    -replace $escapedUserName, "<user>" `
     -replace $machineName, "<host>" `
     -replace $escapedTempAlias, "<temp>" `
     -replace $escapedTempAliasUnix, "<temp>" `
