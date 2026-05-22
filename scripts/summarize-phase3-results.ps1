@@ -1,6 +1,7 @@
 param(
   [string]$Pattern = "shared\report\raw\2026-05-22-*-large-realistic-operational-day-vu-*-run-*-metadata.json",
-  [switch]$AsMarkdown
+  [switch]$AsMarkdown,
+  [switch]$IncludeWarmup
 )
 
 $ErrorActionPreference = "Stop"
@@ -186,16 +187,29 @@ $records = foreach ($file in $files) {
   $runtime = Get-RequiredString -Object $metadata -FieldPath "runtime" -SourcePath $file.FullName
   $vus = Get-RequiredNumber -Object $metadata -FieldPath "vus" -SourcePath $file.FullName
   $run = Get-RequiredNumber -Object $metadata -FieldPath "run" -SourcePath $file.FullName
+  $phase = if ($null -ne $metadata.PSObject.Properties["phase"]) { [string]$metadata.phase } else { "phase3" }
+  $duration = if ($null -ne $metadata.PSObject.Properties["duration"]) { [string]$metadata.duration } else { "" }
+  $warmupDuration = if ($null -ne $metadata.PSObject.Properties["warmupDuration"]) { [string]$metadata.warmupDuration } else { "" }
   $k6Path = Resolve-RepoPath (Get-RequiredString -Object $metadata -FieldPath "k6Path" -SourcePath $file.FullName)
+  $warmupK6Path = $null
+  if ($null -ne $metadata.PSObject.Properties["warmupK6Path"]) {
+    $warmupK6Path = Resolve-RepoPath (Get-RequiredString -Object $metadata -FieldPath "warmupK6Path" -SourcePath $file.FullName)
+    if (!(Test-Path -LiteralPath $warmupK6Path)) {
+      throw "Metadata references missing warmup k6 file '$warmupK6Path' from '$($file.FullName)'."
+    }
+  }
   $rssBeforeMb = Get-RequiredNumber -Object $metadata -FieldPath "rssBefore.rssMb" -SourcePath $file.FullName
   $rssAfterMb = Get-RequiredNumber -Object $metadata -FieldPath "rssAfter.rssMb" -SourcePath $file.FullName
   $k6 = Get-Content -Raw -LiteralPath $k6Path | ConvertFrom-Json
   $httpFailed = Get-RequiredValue -Object $k6 -FieldPath "metrics.http_req_failed" -SourcePath $k6Path
 
-  [pscustomobject]@{
+  $measuredRecord = [pscustomobject]@{
     runtime = $runtime
     vus = [int]$vus
     run = [int]$run
+    phase = $phase
+    duration = $duration
+    warmupDuration = $warmupDuration
     p50 = Get-RequiredNumber -Object $k6 -FieldPath "metrics.http_req_duration.med" -SourcePath $k6Path
     p95 = Get-RequiredNumber -Object $k6 -FieldPath "metrics.http_req_duration.p(95)" -SourcePath $k6Path
     p99 = Get-RequiredNumber -Object $k6 -FieldPath "metrics.http_req_duration.p(99)" -SourcePath $k6Path
@@ -205,9 +219,33 @@ $records = foreach ($file in $files) {
     rssBeforeMb = $rssBeforeMb
     rssAfterMb = $rssAfterMb
   }
+
+  $measuredRecord
+
+  if ($IncludeWarmup -and $null -ne $warmupK6Path) {
+    $warmupK6 = Get-Content -Raw -LiteralPath $warmupK6Path | ConvertFrom-Json
+    $warmupHttpFailed = Get-RequiredValue -Object $warmupK6 -FieldPath "metrics.http_req_failed" -SourcePath $warmupK6Path
+
+    [pscustomobject]@{
+      runtime = $runtime
+      vus = [int]$vus
+      run = [int]$run
+      phase = "$phase-warmup"
+      duration = $warmupDuration
+      warmupDuration = $warmupDuration
+      p50 = Get-RequiredNumber -Object $warmupK6 -FieldPath "metrics.http_req_duration.med" -SourcePath $warmupK6Path
+      p95 = Get-RequiredNumber -Object $warmupK6 -FieldPath "metrics.http_req_duration.p(95)" -SourcePath $warmupK6Path
+      p99 = Get-RequiredNumber -Object $warmupK6 -FieldPath "metrics.http_req_duration.p(99)" -SourcePath $warmupK6Path
+      rps = Get-RequiredNumber -Object $warmupK6 -FieldPath "metrics.http_reqs.rate" -SourcePath $warmupK6Path
+      errorRate = (FailedRate -Metric $warmupHttpFailed -SourcePath $warmupK6Path) * 100
+      checkFailures = [int](Get-RequiredNumber -Object $warmupK6 -FieldPath "metrics.checks.fails" -SourcePath $warmupK6Path)
+      rssBeforeMb = $rssBeforeMb
+      rssAfterMb = $rssAfterMb
+    }
+  }
 }
 
-$groups = $records | Group-Object runtime, vus
+$groups = $records | Group-Object runtime, vus, phase, duration, warmupDuration
 
 $rows = foreach ($group in $groups) {
   $items = @($group.Group)
@@ -225,10 +263,13 @@ $rows = foreach ($group in $groups) {
     checkFailures = [int](($items | Measure-Object checkFailures -Sum).Sum)
     medianRssBeforeMb = [math]::Round((Median ([double[]]$items.rssBeforeMb)), 1)
     medianRssAfterMb = [math]::Round((Median ([double[]]$items.rssAfterMb)), 1)
+    phase = $first.phase
+    duration = $first.duration
+    warmupDuration = $first.warmupDuration
   }
 }
 
-$sortedRows = @($rows | Sort-Object runtime, vus)
+$sortedRows = @($rows | Sort-Object runtime, vus, phase, duration, warmupDuration)
 
 if ($AsMarkdown) {
   $columns = @(
@@ -242,7 +283,10 @@ if ($AsMarkdown) {
     "worstErrorRate",
     "checkFailures",
     "medianRssBeforeMb",
-    "medianRssAfterMb"
+    "medianRssAfterMb",
+    "phase",
+    "duration",
+    "warmupDuration"
   )
 
   "| $($columns -join " | ") |"
@@ -261,6 +305,9 @@ if ($AsMarkdown) {
       Format-InvariantNumber $row.checkFailures
       Format-InvariantOneDecimal $row.medianRssBeforeMb
       Format-InvariantOneDecimal $row.medianRssAfterMb
+      Format-MarkdownCell $row.phase
+      Format-MarkdownCell $row.duration
+      Format-MarkdownCell $row.warmupDuration
     )
 
     "| $($values -join " | ") |"
@@ -281,6 +328,9 @@ $sortedRows |
     worstErrorRate,
     checkFailures,
     medianRssBeforeMb,
-    medianRssAfterMb `
+    medianRssAfterMb,
+    phase,
+    duration,
+    warmupDuration `
     -AutoSize |
   Out-String -Width 4096
