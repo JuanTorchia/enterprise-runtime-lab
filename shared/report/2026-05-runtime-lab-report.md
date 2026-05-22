@@ -72,6 +72,20 @@ Additional run, 2026-05-22:
 - PostgreSQL container: `pg_stat_statements` preloaded, `/dev/shm` increased to 512 MB after an initial 50 VU run exposed PostgreSQL shared-memory exhaustion
 - Execution shape: packaged runtimes, one runtime active at a time, Dockerized k6
 
+Additional Phase 4 run, 2026-05-22:
+
+- Dataset: `large`, 100,000 shipments
+- Scenario: `realistic-operational-day`
+- VU matrix: 25 and 100 VUs
+- Runs: 3 per runtime/VU pair, 18 measured runs total
+- Warmup: 60 seconds per runtime/VU/run tuple, not included in ranking metrics
+- Duration: 180 seconds per measured run
+- JVM: Eclipse Temurin 21.0.10 for all runtimes
+- JVM budget: `-Xms512m -Xmx512m`
+- DB pool settings: explicit Phase 4 metadata captured for all runtimes. Jakarta runtimes were launched with max 20, min idle 5, connection timeout 30s, idle timeout 600s, max lifetime 1800s. Spring Boot kept its application-configured Hikari pool.
+- Attribution: `pg_stat_statements` reset after warmup and before measurement, before/after RSS, runtime stdout/stderr, and JVM GC logs
+- Execution shape: packaged runtimes, one runtime active at a time, Dockerized k6
+
 ## 5. Raw Results
 
 | Runtime | Dataset | Scenario | p50 | p95 | p99 | Throughput | Error rate | RSS | Notes |
@@ -205,6 +219,33 @@ Runtime stderr is not perfectly clean. Payara Micro reports that this Java versi
 - If the target question is maximum throughput at 100 VUs, Payara Micro slightly leads in this run, but it also has the highest RSS and noisier stderr under the current JDK.
 - If the target question is "what should I use?", the answer is situational: the benchmark no longer supports a single global winner.
 
+## 5.3 Phase 4 Local Fairness Run
+
+Phase 4 is the recommended local basis for the article. It keeps the Phase 3 application and workload, then tightens fairness controls: same supported JDK for all runtimes, fixed JVM budget, explicit pool settings, separated warmup, longer measured windows, and the same PostgreSQL attribution.
+
+The matrix produced 18 measured runs: 3 runtimes x 2 VU levels x 3 runs. The values below come from:
+
+```powershell
+.\scripts\summarize-phase3-results.ps1 -Pattern "shared\report\raw\2026-05-22-*-phase4-large-realistic-operational-day-vu-*-run-*-metadata.json" -AsMarkdown
+```
+
+| Runtime | VUs | Runs | Median p50 | Median p95 | Median p99 | Median throughput | Worst error rate | Check failures | Median RSS before | Median RSS after |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Embedded GlassFish | 25 | 3 | 38.03 ms | 198.83 ms | 371.96 ms | 151.26 req/s | 0.00% | 0 | 579.1 MB | 591.9 MB |
+| Embedded GlassFish | 100 | 3 | 320.12 ms | 540.00 ms | 677.23 ms | 229.28 req/s | 0.01% | 5 | 593.9 MB | 594.2 MB |
+| Payara Micro | 25 | 3 | 33.10 ms | 188.16 ms | 336.77 ms | 156.48 req/s | 0.00% | 0 | 694.3 MB | 696.7 MB |
+| Payara Micro | 100 | 3 | 204.61 ms | 588.31 ms | 870.53 ms | 284.29 req/s | 0.00% | 0 | 715.7 MB | 716.7 MB |
+| Spring Boot | 25 | 3 | 4.59 ms | 66.92 ms | 110.03 ms | 213.13 req/s | 0.01% | 2 | 517.5 MB | 521.8 MB |
+| Spring Boot | 100 | 3 | 149.36 ms | 341.69 ms | 473.41 ms | 372.56 req/s | 0.04% | 25 | 543.0 MB | 551.2 MB |
+
+25 VUs represents the normal operational load in this lab. Under that load, Spring Boot is clearly ahead on median latency and throughput. Payara Micro and Embedded GlassFish are close to each other, with Payara slightly ahead on p50, p95, p99, and throughput. Spring Boot also has lower RSS than both Jakarta runtimes, although the fixed heap budget makes Phase 4 memory comparisons less about JVM max heap and more about runtime/application overhead inside the same cap.
+
+100 VUs is the pressure load and the main comparison point. Phase 4 changes the Phase 3 headline: Spring Boot now has the strongest median p95/p99 and throughput. Payara Micro is the strongest Jakarta EE result at 100 VUs by p50 and throughput, and it completed the measured runs with zero k6 check failures. Embedded GlassFish remains viable, but it no longer leads the tail-latency comparison once the supported JDK, fixed JVM budget, warmup, and longer windows are applied.
+
+The check failures should not be hidden. They are preserved in the raw k6 summaries and metadata as benchmark results: Spring Boot had 2 grouped check failures at 25 VUs and 25 at 100 VUs; Embedded GlassFish had 5 at 100 VUs; Payara Micro had 0 measured check failures. During execution, k6 printed low-rate Docker `host.docker.internal` dial timeout messages, but those console lines are not preserved in the raw JSON artifacts. The preserved evidence is therefore the k6 failure counts and nonzero error-rate rows, not a proven root-cause attribution. This reinforces why external replication remains Phase 5.
+
+Phase 4 also changes the operational-readiness caveat for Payara Micro. The Phase 3 unsupported-JDK warning is resolved in Phase 4: Payara preflight passed on Temurin 21 with `unsupportedJdkDetected: false`. Runtime stderr still is not completely clean across the app-server runtimes; the report keeps those logs as operational friction rather than ignoring them.
+
 ## 6. Startup and RSS
 
 | Runtime | Ready after | RSS | Java processes | Notes |
@@ -225,9 +266,9 @@ Runtime stderr is not perfectly clean. Payara Micro reports that this Java versi
 
 | Situation | Recommended runtime | Reason |
 |---|---|---|
-| Ecosystem, hiring, and memory footprint matter most | Spring Boot | Still the default choice when team familiarity, library ecosystem, and operational conventions dominate. In Phase 3 it had the lowest RSS, but weaker high-VU p95/p99 in this DB-heavy workload. |
-| Jakarta EE standard API plus lower tail latency in this workload | Embedded GlassFish | Strongest Phase 3 median p95/p99 at 50 and 100 VUs with the same DB-backed contract and real event writes. It remains weaker on documentation/observability polish, and its stderr should be followed up, but the runtime result is credible enough for a serious GlassFish post. |
-| Jakarta EE micro runtime with production-oriented features and high throughput | Payara Micro | Highest Phase 3 median throughput at 100 VUs in this run, but with higher RSS than the other runtimes and stderr warnings under the current JDK. It is competitive, but not a clean win. |
+| Ecosystem, hiring, memory footprint, and strongest Phase 4 local performance matter most | Spring Boot | Still the default choice when team familiarity, library ecosystem, and operational conventions dominate. In Phase 4 it also had the best median p95/p99 and throughput at 25 and 100 VUs, with lower RSS than both Jakarta runtimes. The caveat is that it recorded low-rate k6 check failures in this local run. |
+| Jakarta EE standard API with embedded-server simplicity | Embedded GlassFish | Credible and serious enough for the article, especially because it implements the same DB-backed contract with real event writes and a lean embedded shape. Phase 4 is less favorable than Phase 3: it no longer leads tail latency and recorded 5 check failures at 100 VUs, so the recommendation should be situational rather than a performance win claim. |
+| Jakarta EE micro runtime with cleaner Phase 4 pressure-run correctness | Payara Micro | Strongest Jakarta EE result in Phase 4 at 100 VUs by p50 and throughput, and the only runtime with zero measured check failures at both 25 and 100 VUs. It still has the highest RSS, but the unsupported-JDK caveat from Phase 3 is resolved by the supported-JDK preflight. |
 
 ## 9. Limitations
 
@@ -235,9 +276,10 @@ Runtime stderr is not perfectly clean. Payara Micro reports that this Java versi
 - Phase 1 does not test Kafka, PostGIS, native image, Kubernetes, or cloud autoscaling.
 - Results only apply to the tested dataset, machine, JVM, and configuration profile.
 - Large dataset has bounded and realistic operational benchmarks. Phase 3 adds higher VU counts, DB query attribution, before/after RSS, and GC logs, but still runs on one workstation with short 30-second samples and no independent environment replication.
+- Phase 4 improves local fairness with same-JDK execution, separated warmup, longer measured windows, fixed JVM budget, and explicit pool settings. It still runs on one workstation; external replication is Phase 5.
 - Spring Boot, Embedded GlassFish, and Payara Micro now use connection pooling. These rows still do not cover production tuning, clustering, observability, longer soak tests, or stress levels beyond the current 100 VU workload.
-- Payara Micro was measured on a JDK it reports as unsupported. The result is useful as lab evidence, but a production-oriented comparison should rerun with a vendor-supported JDK.
-- Embedded GlassFish and Payara Micro emitted runtime stderr warnings/errors during startup. k6 observed no HTTP errors, but the report treats those logs as operational friction rather than ignoring them.
+- Payara Micro was measured on an unsupported JDK in Phase 3. Phase 4 reran the fair comparison on Temurin 21 and the Payara preflight passed without the unsupported-JDK warning.
+- Embedded GlassFish and Payara Micro emitted runtime stderr warnings/errors during startup. Phase 3 k6 observed no HTTP errors; Phase 4 preserved low-rate HTTP/check failures in the raw summaries. The report treats runtime logs and failed checks as operational evidence rather than ignoring them.
 
 ## 10. Execution Policy
 
@@ -331,7 +373,13 @@ Additional validation on 2026-05-22 passed:
 - `.\scripts\run-phase3-matrix.ps1 -Runtime all -VuLevels 10,25,50,100 -Runs 3 -Duration 30s -UseDockerK6 -Force`
 - `.\scripts\summarize-phase3-results.ps1`
 - `.\scripts\summarize-phase3-results.ps1 -AsMarkdown`
+- `.\scripts\test-phase4-jdk-preflight.ps1 -Force` with Temurin 21
+- `.\scripts\run-phase4-fairness-matrix.ps1 -Runtime spring-boot -VuLevels 25 -Runs 1 -WarmupDuration 10s -Duration 20s -UseDockerK6 -Force`
+- `.\scripts\run-phase4-fairness-matrix.ps1 -Runtime embedded-glassfish -VuLevels 25 -Runs 1 -WarmupDuration 10s -Duration 20s -UseDockerK6 -Force`
+- `.\scripts\run-phase4-fairness-matrix.ps1 -Runtime payara-micro -VuLevels 25 -Runs 1 -WarmupDuration 10s -Duration 20s -UseDockerK6 -Force`
+- `.\scripts\run-phase4-fairness-matrix.ps1 -Runtime all -VuLevels 25,100 -Runs 3 -WarmupDuration 60s -Duration 180s -UseDockerK6 -Force`
+- `.\scripts\summarize-phase3-results.ps1 -Pattern "shared\report\raw\2026-05-22-*-phase4-large-realistic-operational-day-vu-*-run-*-metadata.json" -AsMarkdown`
 
 ## 12. Next Plan Recommendation
 
-Recommended next plan: rerun the strongest and weakest runtime configurations with longer durations, explicit warmup windows, a vendor-supported JDK matrix, and independent environment replication. Phase 3 is now strong enough for a serious post, but production claims still need longer samples and cleaner runtime logs.
+Recommended next plan: external replication. Phase 4 is strong enough for the main local article because it has a supported JDK, fixed JVM budget, warmup, longer samples, pool metadata, and DB attribution. Production claims still need the same matrix on at least one independent machine or CI runner, plus cleaner runtime-log analysis.
