@@ -1,0 +1,18 @@
+{
+  "runtime": "payara-micro",
+  "port": 18082,
+  "dataset": "large",
+  "scenario": "realistic-operational-day",
+  "jvmArgs": [
+    "-Xms512m",
+    "-Xmx512m",
+    "-Xlog:gc*:file=shared/report/raw/2026-05-22-phase4-payara-jdk-preflight-large-realistic-operational-day-runtime-gc.log:time,uptime,level,tags"
+  ],
+  "unsupportedJdkDetected": true,
+  "startupError": "",
+  "exitCode": -1,
+  "runtimeStdoutPath": "shared/report/raw/2026-05-22-phase4-payara-jdk-preflight-large-realistic-operational-day-runtime-out.log",
+  "runtimeStderrPath": "shared/report/raw/2026-05-22-phase4-payara-jdk-preflight-large-realistic-operational-day-runtime-err.log",
+  "gcLogPath": "shared/report/raw/2026-05-22-phase4-payara-jdk-preflight-large-realistic-operational-day-runtime-gc.log",
+  "checkedAt": "2026-05-22T20:07:51.6886923Z"
+}
