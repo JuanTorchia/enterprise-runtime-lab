@@ -7,6 +7,11 @@ param(
 
 $ErrorActionPreference = "Stop"
 
+$rootProcess = Get-Process -Id $RootProcessId -ErrorAction SilentlyContinue
+if (!$rootProcess) {
+  throw "Root process $RootProcessId was not found."
+}
+
 function Get-DescendantProcesses {
   param([int]$ParentProcessId)
 
@@ -50,11 +55,15 @@ foreach ($javaProcess in $javaProcesses) {
   }
 }
 
+if (@($processes).Count -eq 0) {
+  throw "No live Java descendant processes found for root process $RootProcessId."
+}
+
 [pscustomobject]@{
   runtime = $Runtime
   port = $Port
   rootProcessId = $RootProcessId
-  javaProcessCount = @($javaProcesses).Count
+  javaProcessCount = @($processes).Count
   rssMb = [math]::Round($rssBytes / 1MB, 1)
   sampledAt = (Get-Date).ToUniversalTime().ToString("o")
   processes = $processes

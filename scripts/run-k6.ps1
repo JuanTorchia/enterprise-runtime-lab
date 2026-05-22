@@ -13,6 +13,7 @@ $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $PSScriptRoot
 $script = Join-Path $root "shared\benchmark\k6\$Scenario.js"
 
+# Vus and Duration apply only to k6 scenarios that read __ENV.VUS and __ENV.DURATION.
 if ([string]::IsNullOrWhiteSpace($SummaryPath)) {
   $SummaryPath = Join-Path $root "results\k6\$Scenario-summary.json"
 }

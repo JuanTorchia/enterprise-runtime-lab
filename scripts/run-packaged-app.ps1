@@ -2,13 +2,20 @@ param(
   [ValidateSet("spring-boot", "embedded-glassfish", "payara-micro")]
   [string]$Runtime = "spring-boot",
   [int]$Port = 8080,
-  [string[]]$JvmArgs = @()
+  [string[]]$JvmArgs = @(),
+  [string]$JvmArgsBase64 = ""
 )
 
 $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $PSScriptRoot
 $GlassFishEmbeddedVersion = "8.0.2"
 $PayaraMicroVersion = "7.2026.4"
+
+if (![string]::IsNullOrWhiteSpace($JvmArgsBase64)) {
+  $jvmArgsJson = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($JvmArgsBase64))
+  $decodedJvmArgs = @($jvmArgsJson | ConvertFrom-Json | ForEach-Object { [string]$_ })
+  $JvmArgs = @($JvmArgs) + $decodedJvmArgs
+}
 
 switch ($Runtime) {
   "spring-boot" {
