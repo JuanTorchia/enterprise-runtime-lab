@@ -1,5 +1,7 @@
 param(
-  [string]$OutputPath = "shared\report\raw\postgres-query-stats.txt"
+  [string]$OutputPath = "shared\report\raw\postgres-query-stats.txt",
+  [switch]$Reset,
+  [switch]$Strict
 )
 
 $ErrorActionPreference = "Stop"
@@ -16,6 +18,16 @@ if (![string]::IsNullOrWhiteSpace($outputDirectory)) {
   New-Item -ItemType Directory -Force -Path $outputDirectory | Out-Null
 }
 
+function Invoke-PostgresScalar {
+  param([string]$Sql)
+
+  $output = docker compose -p enterprise-runtime-lab exec -T postgres psql -v ON_ERROR_STOP=1 -U shipments -d shipments -At -c $Sql 2>&1
+  if ($LASTEXITCODE -ne 0) {
+    throw "PostgreSQL command failed: $($output -join ' ')"
+  }
+  return ($output -join "").Trim()
+}
+
 function Write-UnavailableNote {
   param(
     [string]$Reason
@@ -30,16 +42,22 @@ function Write-UnavailableNote {
   ) | Set-Content -Path $fullOutputPath
 }
 
-$availabilitySql = "SELECT CASE WHEN to_regclass('pg_stat_statements') IS NULL THEN 'unavailable' ELSE 'available' END;"
-$availabilityOutput = docker compose -p enterprise-runtime-lab exec -T postgres psql -v ON_ERROR_STOP=1 -U shipments -d shipments -At -c $availabilitySql 2>&1
+try {
+  $availability = Invoke-PostgresScalar "SELECT CASE WHEN to_regclass('pg_stat_statements') IS NULL THEN 'unavailable' ELSE 'available' END;"
+  if ($availability -ne "available") {
+    throw "The pg_stat_statements relation is not available in the shipments database."
+  }
 
-if ($LASTEXITCODE -ne 0) {
-  Write-UnavailableNote "Could not check pg_stat_statements: $($availabilityOutput -join ' ')"
-  exit 0
-}
-
-if (($availabilityOutput -join "").Trim() -ne "available") {
-  Write-UnavailableNote "The pg_stat_statements relation is not available in the shipments database."
+  if ($Reset) {
+    Invoke-PostgresScalar "SELECT pg_stat_statements_reset();" | Out-Null
+    "pg_stat_statements reset at $((Get-Date).ToUniversalTime().ToString("o"))" | Set-Content -Path $fullOutputPath
+    exit 0
+  }
+} catch {
+  if ($Strict) {
+    throw
+  }
+  Write-UnavailableNote $_.Exception.Message
   exit 0
 }
 
@@ -57,6 +75,9 @@ LIMIT 20;
 $statsOutput = docker compose -p enterprise-runtime-lab exec -T postgres psql -v ON_ERROR_STOP=1 -U shipments -d shipments -c $query 2>&1
 
 if ($LASTEXITCODE -ne 0) {
+  if ($Strict) {
+    throw "Could not query pg_stat_statements: $($statsOutput -join ' ')"
+  }
   Write-UnavailableNote "Could not query pg_stat_statements: $($statsOutput -join ' ')"
   exit 0
 }
