@@ -1,5 +1,6 @@
 param(
-  [string]$Pattern = "shared\report\raw\2026-05-22-*-large-realistic-operational-day-vu-*-run-*-metadata.json"
+  [string]$Pattern = "shared\report\raw\2026-05-22-*-large-realistic-operational-day-vu-*-run-*-metadata.json",
+  [switch]$AsMarkdown
 )
 
 $ErrorActionPreference = "Stop"
@@ -156,6 +157,30 @@ function Resolve-RepoPath {
   return Join-Path $root $relativePath
 }
 
+function Format-InvariantNumber {
+  param($Value)
+
+  return ([int]$Value).ToString([System.Globalization.CultureInfo]::InvariantCulture)
+}
+
+function Format-InvariantTwoDecimals {
+  param($Value)
+
+  return ([double]$Value).ToString("0.00", [System.Globalization.CultureInfo]::InvariantCulture)
+}
+
+function Format-InvariantOneDecimal {
+  param($Value)
+
+  return ([double]$Value).ToString("0.0", [System.Globalization.CultureInfo]::InvariantCulture)
+}
+
+function Format-MarkdownCell {
+  param($Value)
+
+  return ([string]$Value) -replace "\|", "\|"
+}
+
 $records = foreach ($file in $files) {
   $metadata = Get-Content -Raw -LiteralPath $file.FullName | ConvertFrom-Json
   $runtime = Get-RequiredString -Object $metadata -FieldPath "runtime" -SourcePath $file.FullName
@@ -203,8 +228,48 @@ $rows = foreach ($group in $groups) {
   }
 }
 
-$rows |
-  Sort-Object runtime, vus |
+$sortedRows = @($rows | Sort-Object runtime, vus)
+
+if ($AsMarkdown) {
+  $columns = @(
+    "runtime",
+    "vus",
+    "runs",
+    "medianP50",
+    "medianP95",
+    "medianP99",
+    "medianRps",
+    "worstErrorRate",
+    "checkFailures",
+    "medianRssBeforeMb",
+    "medianRssAfterMb"
+  )
+
+  "| $($columns -join " | ") |"
+  "| $((@("---") * $columns.Count) -join " | ") |"
+
+  foreach ($row in $sortedRows) {
+    $values = @(
+      Format-MarkdownCell $row.runtime
+      Format-InvariantNumber $row.vus
+      Format-InvariantNumber $row.runs
+      Format-InvariantTwoDecimals $row.medianP50
+      Format-InvariantTwoDecimals $row.medianP95
+      Format-InvariantTwoDecimals $row.medianP99
+      Format-InvariantTwoDecimals $row.medianRps
+      Format-InvariantTwoDecimals $row.worstErrorRate
+      Format-InvariantNumber $row.checkFailures
+      Format-InvariantOneDecimal $row.medianRssBeforeMb
+      Format-InvariantOneDecimal $row.medianRssAfterMb
+    )
+
+    "| $($values -join " | ") |"
+  }
+
+  exit 0
+}
+
+$sortedRows |
   Format-Table `
     runtime,
     vus,
@@ -217,4 +282,5 @@ $rows |
     checkFailures,
     medianRssBeforeMb,
     medianRssAfterMb `
-    -AutoSize
+    -AutoSize |
+  Out-String -Width 4096
