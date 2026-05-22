@@ -60,10 +60,88 @@ function Get-DescendantProcesses {
 function Stop-ProcessTree {
   param([int]$RootProcessId)
 
-  Get-DescendantProcesses -ParentProcessId $RootProcessId |
-    Sort-Object ProcessId -Descending |
-    ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
-  Stop-Process -Id $RootProcessId -Force -ErrorAction SilentlyContinue
+  $processIds = @(
+    Get-DescendantProcesses -ParentProcessId $RootProcessId |
+      Sort-Object ProcessId -Descending |
+      ForEach-Object { [int]$_.ProcessId }
+  ) + @($RootProcessId)
+
+  foreach ($processId in $processIds | Select-Object -Unique) {
+    Stop-Process -Id $processId -Force -ErrorAction SilentlyContinue
+  }
+
+  foreach ($processId in $processIds | Select-Object -Unique) {
+    try {
+      Wait-Process -Id $processId -Timeout 10 -ErrorAction Stop
+    } catch {
+      if (Get-Process -Id $processId -ErrorAction SilentlyContinue) {
+        throw "Process $processId did not exit after stop request."
+      }
+    }
+  }
+}
+
+function Sanitize-LogFile {
+  param([string]$Path)
+
+  if (!(Test-Path -LiteralPath $Path)) {
+    return
+  }
+
+  $content = Get-Content -Raw -LiteralPath $Path
+  if ($null -eq $content) {
+    return
+  }
+
+  $escapedRoot = [regex]::Escape($root)
+  $escapedUserProfile = [regex]::Escape($env:USERPROFILE)
+  $machineName = [regex]::Escape($env:COMPUTERNAME)
+  $ansiEscapePattern = "$([char]27)\[[0-9;]*m"
+  $sanitized = $content `
+    -replace $escapedRoot, "<repo>" `
+    -replace $escapedUserProfile, "<user-home>" `
+    -replace $machineName, "<host>" `
+    -replace "<user-home>\\AppData\\Local\\Temp", "<temp>" `
+    -replace $ansiEscapePattern, ""
+  $sanitized = (($sanitized -split "\r?\n") | ForEach-Object { $_.TrimEnd() }) -join [Environment]::NewLine
+
+  Set-Content -LiteralPath $Path -Value $sanitized.TrimEnd() -NoNewline
+}
+
+function Sanitize-LogFiles {
+  foreach ($path in @($stdoutPath, $stderrPath, $gcPath)) {
+    Sanitize-LogFile -Path $path
+  }
+}
+
+function Get-JdkUnsupportedWarning {
+  param([string]$Content)
+
+  $warning = ($Content -split "\r?\n") |
+    Select-String -Pattern "unsupported (JDK|Java)( runtime)? version|JDK version.*unsupported|Java version.*unsupported" |
+    Select-Object -First 1
+
+  if ($null -eq $warning) {
+    return ""
+  }
+
+  return [string]$warning.Line
+}
+
+function Get-LivePayaraProcessIds {
+  $javaProcesses = @(Get-CimInstance Win32_Process | Where-Object {
+      ($_.Name -ieq "java.exe" -or $_.Name -ieq "java") -and
+      $_.CommandLine -like "*payara-micro*"
+    })
+
+  return @($javaProcesses | ForEach-Object { [int]$_.ProcessId })
+}
+
+function Assert-NoPayaraProcesses {
+  $liveProcessIds = @(Get-LivePayaraProcessIds)
+  if ($liveProcessIds.Count -gt 0) {
+    throw "Payara process(es) still running after preflight stop: $($liveProcessIds -join ', ')"
+  }
 }
 
 function Wait-Ready {
@@ -122,13 +200,15 @@ function Write-Metadata {
     [System.Nullable[int]]$ExitCode = $null
   )
 
+  Sanitize-LogFiles
+
   $stderr = if (Test-Path -LiteralPath $stderrPath) {
     Get-Content -Raw -LiteralPath $stderrPath
   } else {
     ""
   }
-  $unsupportedPattern = "unsupported JDK|unsupported Java|not supported"
-  $unsupportedJdkDetected = $stderr -match $unsupportedPattern
+  $unsupportedJdkWarning = Get-JdkUnsupportedWarning -Content $stderr
+  $unsupportedJdkDetected = ![string]::IsNullOrWhiteSpace($unsupportedJdkWarning)
 
   [pscustomobject]@{
     runtime = "payara-micro"
@@ -137,6 +217,7 @@ function Write-Metadata {
     scenario = $Scenario
     jvmArgs = $allJvmArgs
     unsupportedJdkDetected = [bool]$unsupportedJdkDetected
+    unsupportedJdkWarning = $unsupportedJdkWarning
     startupError = $StartupError
     exitCode = $ExitCode
     runtimeStdoutPath = ConvertTo-RelativePath $stdoutPath
@@ -180,6 +261,8 @@ try {
 } finally {
   Stop-ProcessTree -RootProcessId $process.Id
 }
+
+Assert-NoPayaraProcesses
 
 $process.Refresh()
 $exitCode = $null
