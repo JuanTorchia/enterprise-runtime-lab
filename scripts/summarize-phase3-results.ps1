@@ -4,8 +4,7 @@ param(
 
 $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $PSScriptRoot
-$DefaultPattern = "shared\report\raw\2026-05-22-*-large-realistic-operational-day-vu-*-run-*-metadata.json"
-$usingDefaultPattern = $Pattern -eq $DefaultPattern
+$patternWasSupplied = $PSBoundParameters.ContainsKey("Pattern")
 $fullPatternPath = if ([System.IO.Path]::IsPathRooted($Pattern)) {
   $Pattern
 } else {
@@ -18,7 +17,7 @@ if (!(Test-Path -LiteralPath $patternDirectory -PathType Container)) {
 }
 
 $files = @(Get-ChildItem -Path $fullPatternPath | Sort-Object Name)
-if ($files.Count -eq 0 -and !$usingDefaultPattern) {
+if ($files.Count -eq 0 -and $patternWasSupplied) {
   throw "No Phase 3 metadata files matched explicit pattern: $Pattern"
 }
 
