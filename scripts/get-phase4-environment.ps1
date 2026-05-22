@@ -17,12 +17,31 @@ function Invoke-Capture {
     [string]$Step
   )
 
-  $output = & $Command 2>&1
+  $previousErrorActionPreference = $ErrorActionPreference
+  $ErrorActionPreference = "Continue"
+  try {
+    $output = & $Command 2>&1
+    $exitCode = $LASTEXITCODE
+  } finally {
+    $ErrorActionPreference = $previousErrorActionPreference
+  }
+
   $outputLines = @($output | ForEach-Object { $_.ToString() })
-  if ($LASTEXITCODE -ne 0) {
+  if ($exitCode -ne 0) {
     throw "$Step failed: $($outputLines -join ' ')"
   }
+
   return $outputLines
+}
+
+function ConvertTo-SafeJvmArg {
+  param([string]$Value)
+
+  if ($Value -match "(?i)(password|passwd|pwd|secret|token|apikey|api_key|credential)=") {
+    return ($Value -replace "(?i)(=).*", "=[REDACTED]")
+  }
+
+  return $Value
 }
 
 $javaVersion = Invoke-Capture { java -version } "java -version"
@@ -39,7 +58,7 @@ $postgresSharedMemory = Invoke-Capture {
   javaVersion = $javaVersion
   postgresVersion = ($postgresVersion -join "").Trim()
   postgresSharedMemoryBytes = [int64](($postgresSharedMemory -join "").Trim())
-  jvmArgs = $JvmArgs
+  jvmArgs = @($JvmArgs | ForEach-Object { ConvertTo-SafeJvmArg ([string]$_) })
   poolSettings = [pscustomobject]@{
     maximumPoolSize = $DbPoolMax
     minimumIdle = $DbPoolMinIdle
