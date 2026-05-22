@@ -4,6 +4,8 @@ param(
 
 $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $PSScriptRoot
+$DefaultPattern = "shared\report\raw\2026-05-22-*-large-realistic-operational-day-vu-*-run-*-metadata.json"
+$usingDefaultPattern = $Pattern -eq $DefaultPattern
 $fullPatternPath = if ([System.IO.Path]::IsPathRooted($Pattern)) {
   $Pattern
 } else {
@@ -15,7 +17,10 @@ if (!(Test-Path -LiteralPath $patternDirectory -PathType Container)) {
   throw "Phase 3 raw directory does not exist: $patternDirectory"
 }
 
-$files = Get-ChildItem -Path $fullPatternPath | Sort-Object Name
+$files = @(Get-ChildItem -Path $fullPatternPath | Sort-Object Name)
+if ($files.Count -eq 0 -and !$usingDefaultPattern) {
+  throw "No Phase 3 metadata files matched explicit pattern: $Pattern"
+}
 
 function Median {
   param([double[]]$Values)
@@ -34,15 +39,19 @@ function Median {
 }
 
 function FailedRate {
-  param($Metric)
+  param(
+    $Metric,
+    [string]$SourcePath
+  )
 
-  if ($null -ne $Metric -and $null -ne $Metric.rate) {
-    return [double]$Metric.rate
+  if ($null -ne $Metric -and $null -ne $Metric.PSObject.Properties["rate"]) {
+    return Convert-RequiredNumber -Value $Metric.rate -FieldPath "metrics.http_req_failed.rate" -SourcePath $SourcePath
   }
-  if ($null -ne $Metric -and $null -ne $Metric.value) {
-    return [double]$Metric.value
+  if ($null -ne $Metric -and $null -ne $Metric.PSObject.Properties["value"]) {
+    return Convert-RequiredNumber -Value $Metric.value -FieldPath "metrics.http_req_failed.value" -SourcePath $SourcePath
   }
-  return 0
+
+  throw "Missing required numeric field 'metrics.http_req_failed.rate' or 'metrics.http_req_failed.value' in '$SourcePath'."
 }
 
 function Get-RequiredValue {
@@ -67,6 +76,55 @@ function Get-RequiredValue {
   }
 
   return $current
+}
+
+function Convert-RequiredNumber {
+  param(
+    $Value,
+    [string]$FieldPath,
+    [string]$SourcePath
+  )
+
+  if ($null -eq $Value) {
+    throw "Missing required numeric field '$FieldPath' in '$SourcePath'."
+  }
+  if ($Value -is [bool]) {
+    throw "Invalid numeric field '$FieldPath' in '$SourcePath': '$Value'."
+  }
+  if ($Value -is [string]) {
+    if ([string]::IsNullOrWhiteSpace($Value)) {
+      throw "Missing required numeric field '$FieldPath' in '$SourcePath'."
+    }
+
+    $parsed = 0.0
+    if (![double]::TryParse(
+        $Value,
+        [System.Globalization.NumberStyles]::Float,
+        [System.Globalization.CultureInfo]::InvariantCulture,
+        [ref]$parsed
+      )) {
+      throw "Invalid numeric field '$FieldPath' in '$SourcePath': '$Value'."
+    }
+
+    return $parsed
+  }
+
+  try {
+    return [Convert]::ToDouble($Value, [System.Globalization.CultureInfo]::InvariantCulture)
+  } catch {
+    throw "Invalid numeric field '$FieldPath' in '$SourcePath': '$Value'."
+  }
+}
+
+function Get-RequiredNumber {
+  param(
+    $Object,
+    [string]$FieldPath,
+    [string]$SourcePath
+  )
+
+  $value = Get-RequiredValue -Object $Object -FieldPath $FieldPath -SourcePath $SourcePath
+  return Convert-RequiredNumber -Value $value -FieldPath $FieldPath -SourcePath $SourcePath
 }
 
 function Get-RequiredString {
@@ -102,11 +160,11 @@ function Resolve-RepoPath {
 $records = foreach ($file in $files) {
   $metadata = Get-Content -Raw -LiteralPath $file.FullName | ConvertFrom-Json
   $runtime = Get-RequiredString -Object $metadata -FieldPath "runtime" -SourcePath $file.FullName
-  $vus = Get-RequiredValue -Object $metadata -FieldPath "vus" -SourcePath $file.FullName
-  $run = Get-RequiredValue -Object $metadata -FieldPath "run" -SourcePath $file.FullName
+  $vus = Get-RequiredNumber -Object $metadata -FieldPath "vus" -SourcePath $file.FullName
+  $run = Get-RequiredNumber -Object $metadata -FieldPath "run" -SourcePath $file.FullName
   $k6Path = Resolve-RepoPath (Get-RequiredString -Object $metadata -FieldPath "k6Path" -SourcePath $file.FullName)
-  $rssBeforeMb = Get-RequiredValue -Object $metadata -FieldPath "rssBefore.rssMb" -SourcePath $file.FullName
-  $rssAfterMb = Get-RequiredValue -Object $metadata -FieldPath "rssAfter.rssMb" -SourcePath $file.FullName
+  $rssBeforeMb = Get-RequiredNumber -Object $metadata -FieldPath "rssBefore.rssMb" -SourcePath $file.FullName
+  $rssAfterMb = Get-RequiredNumber -Object $metadata -FieldPath "rssAfter.rssMb" -SourcePath $file.FullName
   $k6 = Get-Content -Raw -LiteralPath $k6Path | ConvertFrom-Json
   $httpFailed = Get-RequiredValue -Object $k6 -FieldPath "metrics.http_req_failed" -SourcePath $k6Path
 
@@ -114,14 +172,14 @@ $records = foreach ($file in $files) {
     runtime = $runtime
     vus = [int]$vus
     run = [int]$run
-    p50 = [double](Get-RequiredValue -Object $k6 -FieldPath "metrics.http_req_duration.med" -SourcePath $k6Path)
-    p95 = [double](Get-RequiredValue -Object $k6 -FieldPath "metrics.http_req_duration.p(95)" -SourcePath $k6Path)
-    p99 = [double](Get-RequiredValue -Object $k6 -FieldPath "metrics.http_req_duration.p(99)" -SourcePath $k6Path)
-    rps = [double](Get-RequiredValue -Object $k6 -FieldPath "metrics.http_reqs.rate" -SourcePath $k6Path)
-    errorRate = (FailedRate $httpFailed) * 100
-    checkFailures = [int](Get-RequiredValue -Object $k6 -FieldPath "metrics.checks.fails" -SourcePath $k6Path)
-    rssBeforeMb = [double]$rssBeforeMb
-    rssAfterMb = [double]$rssAfterMb
+    p50 = Get-RequiredNumber -Object $k6 -FieldPath "metrics.http_req_duration.med" -SourcePath $k6Path
+    p95 = Get-RequiredNumber -Object $k6 -FieldPath "metrics.http_req_duration.p(95)" -SourcePath $k6Path
+    p99 = Get-RequiredNumber -Object $k6 -FieldPath "metrics.http_req_duration.p(99)" -SourcePath $k6Path
+    rps = Get-RequiredNumber -Object $k6 -FieldPath "metrics.http_reqs.rate" -SourcePath $k6Path
+    errorRate = (FailedRate -Metric $httpFailed -SourcePath $k6Path) * 100
+    checkFailures = [int](Get-RequiredNumber -Object $k6 -FieldPath "metrics.checks.fails" -SourcePath $k6Path)
+    rssBeforeMb = $rssBeforeMb
+    rssAfterMb = $rssAfterMb
   }
 }
 
