@@ -1,0 +1,62 @@
+                                                  query                                                   | calls | total_exec_time_ms | mean_exec_time_ms | rows
+----------------------------------------------------------------------------------------------------------+-------+--------------------+-------------------+-------
+ SELECT r.code AS route_code,                                                                            +|   180 |           16237.70 |             90.21 |   720
+        COUNT(*) FILTER (WHERE ss.is_delayed) AS delayed_shipments,                                      +|       |                    |                   |
+        COALESCE(SUM(CASE WHEN ss.is_delayed THEN ss.delay_minutes ELSE 0 END), 0) AS total_delay_minutes+|       |                    |                   |
+ FROM route r                                                                                            +|       |                    |                   |
+ JOIN shipment s ON s.route_id = r.id                                                                    +|       |                    |                   |
+ JOIN shipment_snapshot ss ON ss.shipment_id = s.id                                                      +|       |                    |                   |
+ GROUP BY r.code                                                                                         +|       |                    |                   |
+ ORDER BY total_delay_minutes DESC, r.code ASC                                                            |       |                    |                   |
+ SELECT c.name AS customer_name,                                                                         +|   171 |            6853.99 |             40.08 | 17100
+        COUNT(s.id) AS shipment_count                                                                    +|       |                    |                   |
+ FROM customer c                                                                                         +|       |                    |                   |
+ JOIN shipment s ON s.customer_id = c.id                                                                 +|       |                    |                   |
+ GROUP BY c.name                                                                                         +|       |                    |                   |
+ ORDER BY c.name ASC                                                                                      |       |                    |                   |
+ SELECT s.tracking_id,                                                                                   +|  2659 |             537.80 |              0.20 |  2659
+        c.name AS customer_name,                                                                         +|       |                    |                   |
+        s.status,                                                                                        +|       |                    |                   |
+        ss.last_event_type,                                                                              +|       |                    |                   |
+        l.code AS last_location_code,                                                                    +|       |                    |                   |
+        ss.eta_at,                                                                                       +|       |                    |                   |
+        ss.delay_minutes,                                                                                +|       |                    |                   |
+        ss.is_delayed                                                                                    +|       |                    |                   |
+ FROM shipment s                                                                                         +|       |                    |                   |
+ JOIN customer c ON c.id = s.customer_id                                                                 +|       |                    |                   |
+ JOIN shipment_snapshot ss ON ss.shipment_id = s.id                                                      +|       |                    |                   |
+ JOIN location l ON l.id = ss.last_location_id                                                           +|       |                    |                   |
+ WHERE s.tracking_id = $1                                                                                 |       |                    |                   |
+ SELECT s.tracking_id,                                                                                   +|   379 |             217.87 |              0.57 | 37900
+        s.status,                                                                                        +|       |                    |                   |
+        ss.delay_minutes,                                                                                +|       |                    |                   |
+        ss.eta_at                                                                                        +|       |                    |                   |
+ FROM shipment s                                                                                         +|       |                    |                   |
+ JOIN shipment_snapshot ss ON ss.shipment_id = s.id                                                      +|       |                    |                   |
+ WHERE ss.is_delayed = true                                                                              +|       |                    |                   |
+ ORDER BY ss.delay_minutes DESC, s.tracking_id ASC                                                       +|       |                    |                   |
+ LIMIT $1 OFFSET $2                                                                                       |       |                    |                   |
+ UPDATE shipment                                                                                         +|   381 |             210.86 |              0.55 |   381
+ SET status = $1                                                                                         +|       |                    |                   |
+ WHERE id = $2                                                                                            |       |                    |                   |
+ INSERT INTO shipment_event (shipment_id, type, location_id, occurred_at)                                +|   381 |             119.84 |              0.31 |   381
+ VALUES ($1, $2, $3, $4)                                                                                  |       |                    |                   |
+ UPDATE shipment_snapshot                                                                                +|   381 |             104.27 |              0.27 |   381
+ SET last_event_type = $1,                                                                               +|       |                    |                   |
+     last_location_id = $2,                                                                              +|       |                    |                   |
+     eta_at = $3,                                                                                        +|       |                    |                   |
+     delay_minutes = $4,                                                                                 +|       |                    |                   |
+     is_delayed = $5,                                                                                    +|       |                    |                   |
+     updated_at = now()                                                                                  +|       |                    |                   |
+ WHERE shipment_id = $6                                                                                   |       |                    |                   |
+ SELECT id, promised_delivery_at                                                                         +|   381 |              37.08 |              0.10 |   381
+ FROM shipment                                                                                           +|       |                    |                   |
+ WHERE tracking_id = $1                                                                                   |       |                    |                   |
+ SELECT 1 FROM ONLY "public"."shipment" x WHERE "id" OPERATOR(pg_catalog.=) $1 FOR KEY SHARE OF x         |   381 |              21.98 |              0.06 |   381
+ SELECT 1 FROM ONLY "public"."location" x WHERE "id" OPERATOR(pg_catalog.=) $1 FOR KEY SHARE OF x         |   714 |              18.87 |              0.03 |   714
+ SELECT id                                                                                               +|   381 |              17.05 |              0.04 |   381
+ FROM location                                                                                           +|       |                    |                   |
+ WHERE code = $1                                                                                          |       |                    |                   |
+ SELECT count(*) FROM pg_stat_statements                                                                  |     1 |               0.14 |              0.14 |     1
+ SELECT pg_stat_statements_reset()                                                                        |     1 |               0.11 |              0.11 |     1
+(13 rows)
