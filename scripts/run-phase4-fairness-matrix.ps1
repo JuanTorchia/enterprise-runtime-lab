@@ -157,6 +157,25 @@ function Invoke-Native {
   }
 }
 
+function Invoke-K6Run {
+  param(
+    [string[]]$ArgumentList,
+    [string]$SummaryPath
+  )
+
+  & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot "run-k6.ps1") @ArgumentList
+  $exitCode = $LASTEXITCODE
+  if ($exitCode -eq 0) {
+    return $exitCode
+  }
+
+  if ($exitCode -eq 99 -and (Test-Path -LiteralPath $SummaryPath)) {
+    return $exitCode
+  }
+
+  throw "run-k6.ps1 failed with exit code $exitCode"
+}
+
 function ConvertTo-RelativePath {
   param([string]$Path)
 
@@ -491,7 +510,7 @@ foreach ($runtimeName in $selectedRuntimes) {
           }
 
           $warmupStartedAt = (Get-Date).ToUniversalTime().ToString("o")
-          Invoke-Native -FilePath (Join-Path $PSScriptRoot "run-k6.ps1") -ArgumentList $warmupArgs
+          $warmupK6ExitCode = Invoke-K6Run -ArgumentList $warmupArgs -SummaryPath $tempPaths.warmupK6
           $warmupFinishedAt = (Get-Date).ToUniversalTime().ToString("o")
 
           Invoke-Native -FilePath (Join-Path $PSScriptRoot "capture-postgres-stats.ps1") -ArgumentList @(
@@ -529,7 +548,7 @@ foreach ($runtimeName in $selectedRuntimes) {
           }
 
           $k6StartedAt = (Get-Date).ToUniversalTime().ToString("o")
-          Invoke-Native -FilePath (Join-Path $PSScriptRoot "run-k6.ps1") -ArgumentList $measuredArgs
+          $k6ExitCode = Invoke-K6Run -ArgumentList $measuredArgs -SummaryPath $tempPaths.k6
           $k6FinishedAt = (Get-Date).ToUniversalTime().ToString("o")
 
           $rssAfterJson = & (Join-Path $PSScriptRoot "capture-runtime-rss.ps1") `
@@ -572,8 +591,10 @@ foreach ($runtimeName in $selectedRuntimes) {
             useDockerK6 = [bool]$UseDockerK6
             warmupStartedAt = $warmupStartedAt
             warmupFinishedAt = $warmupFinishedAt
+            warmupK6ExitCode = $warmupK6ExitCode
             k6StartedAt = $k6StartedAt
             k6FinishedAt = $k6FinishedAt
+            k6ExitCode = $k6ExitCode
             rssBefore = $rssBefore
             rssAfter = $rssAfter
             measuredAt = (Get-Date).ToUniversalTime().ToString("o")
