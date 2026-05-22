@@ -1,6 +1,6 @@
                                                    query                                                    | calls | total_exec_time_ms | mean_exec_time_ms | rows  
 ------------------------------------------------------------------------------------------------------------+-------+--------------------+-------------------+-------
- SELECT r.code AS route_code,                                                                              +|    62 |            3586.42 |             57.85 |   248
+ SELECT r.code AS route_code,                                                                              +|    58 |            3087.77 |             53.24 |   232
         COUNT(*) FILTER (WHERE ss.is_delayed) AS delayed_shipments,                                        +|       |                    |                   | 
         COALESCE(SUM(CASE WHEN ss.is_delayed THEN ss.delay_minutes ELSE $1 END), $2) AS total_delay_minutes+|       |                    |                   | 
  FROM route r                                                                                              +|       |                    |                   | 
@@ -8,13 +8,13 @@
  JOIN shipment_snapshot ss ON ss.shipment_id = s.id                                                        +|       |                    |                   | 
  GROUP BY r.code                                                                                           +|       |                    |                   | 
  ORDER BY total_delay_minutes DESC, r.code ASC                                                              |       |                    |                   | 
- SELECT c.name AS customer_name,                                                                           +|    71 |            2027.27 |             28.55 |  7100
+ SELECT c.name AS customer_name,                                                                           +|    64 |            1757.71 |             27.46 |  6400
         COUNT(s.id) AS shipment_count                                                                      +|       |                    |                   | 
  FROM customer c                                                                                           +|       |                    |                   | 
  JOIN shipment s ON s.customer_id = c.id                                                                   +|       |                    |                   | 
  GROUP BY c.name                                                                                           +|       |                    |                   | 
  ORDER BY c.name ASC                                                                                        |       |                    |                   | 
- SELECT s.tracking_id,                                                                                     +|   942 |             134.87 |              0.14 |   942
+ SELECT s.tracking_id,                                                                                     +|   975 |             127.75 |              0.13 |   975
         c.name AS customer_name,                                                                           +|       |                    |                   | 
         s.status,                                                                                          +|       |                    |                   | 
         ss.last_event_type,                                                                                +|       |                    |                   | 
@@ -27,7 +27,7 @@
  JOIN shipment_snapshot ss ON ss.shipment_id = s.id                                                        +|       |                    |                   | 
  JOIN location l ON l.id = ss.last_location_id                                                             +|       |                    |                   | 
  WHERE s.tracking_id = $1                                                                                   |       |                    |                   | 
- SELECT s.tracking_id,                                                                                     +|   110 |              60.06 |              0.55 | 11000
+ SELECT s.tracking_id,                                                                                     +|   115 |              60.83 |              0.53 | 11500
         s.status,                                                                                          +|       |                    |                   | 
         ss.delay_minutes,                                                                                  +|       |                    |                   | 
         ss.eta_at                                                                                          +|       |                    |                   | 
@@ -36,9 +36,9 @@
  WHERE ss.is_delayed = $3                                                                                  +|       |                    |                   | 
  ORDER BY ss.delay_minutes DESC, s.tracking_id ASC                                                         +|       |                    |                   | 
  LIMIT $1 OFFSET $2                                                                                         |       |                    |                   | 
- INSERT INTO shipment_event (shipment_id, type, location_id, occurred_at)                                  +|   124 |              40.12 |              0.32 |   124
+ INSERT INTO shipment_event (shipment_id, type, location_id, occurred_at)                                  +|   136 |              43.85 |              0.32 |   136
  VALUES ($1, $2, $3, $4)                                                                                    |       |                    |                   | 
- UPDATE shipment_snapshot                                                                                  +|   124 |              17.78 |              0.14 |   124
+ UPDATE shipment_snapshot                                                                                  +|   136 |              19.13 |              0.14 |   136
  SET last_event_type = $1,                                                                                 +|       |                    |                   | 
      last_location_id = $2,                                                                                +|       |                    |                   | 
      eta_at = $3,                                                                                          +|       |                    |                   | 
@@ -46,21 +46,20 @@
      is_delayed = $5,                                                                                      +|       |                    |                   | 
      updated_at = now()                                                                                    +|       |                    |                   | 
  WHERE shipment_id = $6                                                                                     |       |                    |                   | 
- UPDATE shipment                                                                                           +|   124 |              14.57 |              0.12 |   124
+ UPDATE shipment                                                                                           +|   136 |              17.75 |              0.13 |   136
  SET status = $1                                                                                           +|       |                    |                   | 
  WHERE id = $2                                                                                              |       |                    |                   | 
- SELECT id, promised_delivery_at                                                                           +|   124 |               6.62 |              0.05 |   124
+ SELECT id, promised_delivery_at                                                                           +|   136 |               7.80 |              0.06 |   136
  FROM shipment                                                                                             +|       |                    |                   | 
  WHERE tracking_id = $1                                                                                     |       |                    |                   | 
- SELECT $2 FROM ONLY "public"."location" x WHERE "id" OPERATOR(pg_catalog.=) $1 FOR KEY SHARE OF x          |   234 |               4.88 |              0.02 |   234
- SELECT id                                                                                                 +|   124 |               4.37 |              0.04 |   124
+ SELECT $2 FROM ONLY "public"."location" x WHERE "id" OPERATOR(pg_catalog.=) $1 FOR KEY SHARE OF x          |   261 |               4.98 |              0.02 |   261
+ SELECT id                                                                                                 +|   136 |               4.49 |              0.03 |   136
  FROM location                                                                                             +|       |                    |                   | 
  WHERE code = $1                                                                                            |       |                    |                   | 
- SELECT $2 FROM ONLY "public"."shipment" x WHERE "id" OPERATOR(pg_catalog.=) $1 FOR KEY SHARE OF x          |   124 |               3.83 |              0.03 |   124
- SELECT count(*) FROM pg_stat_statements                                                                    |     1 |               0.12 |              0.12 |     1
+ SELECT $2 FROM ONLY "public"."shipment" x WHERE "id" OPERATOR(pg_catalog.=) $1 FOR KEY SHARE OF x          |   136 |               3.93 |              0.03 |   136
+ SELECT count(*) FROM pg_stat_statements                                                                    |     1 |               0.13 |              0.13 |     1
  SELECT pg_stat_statements_reset()                                                                          |     1 |               0.10 |              0.10 |     1
- BEGIN                                                                                                      |    45 |               0.04 |              0.00 |     0
- SHOW TRANSACTION ISOLATION LEVEL                                                                           |     1 |               0.01 |              0.01 |     0
+ BEGIN                                                                                                      |    45 |               0.05 |              0.00 |     0
  COMMIT                                                                                                     |     9 |               0.01 |              0.00 |     0
-(16 rows)
+(15 rows)
 
