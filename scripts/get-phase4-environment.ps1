@@ -37,7 +37,7 @@ function Invoke-Capture {
 function ConvertTo-SafeJvmArg {
   param([string]$Value)
 
-  if ($Value -match "(?i)(password|passwd|pwd|secret|token|apikey|api_key|credential)=") {
+  if ($Value -match "(?i)(password|passwd|pwd|secret|token|apikey|api_key|credential|credentials)=") {
     return ($Value -replace "(?i)(=).*", "=[REDACTED]")
   }
 
