@@ -16,6 +16,20 @@ $root = Split-Path -Parent $PSScriptRoot
 $rawOutputDir = Join-Path $root "shared\report\raw"
 Set-Location $root
 
+if ($Runs -le 0) {
+  throw "Runs must be greater than zero."
+}
+
+if ($null -eq $VuLevels -or @($VuLevels).Count -eq 0) {
+  throw "VuLevels must contain at least one value."
+}
+
+foreach ($vus in $VuLevels) {
+  if ($vus -le 0) {
+    throw "VuLevels must contain only positive values."
+  }
+}
+
 $runtimePorts = [ordered]@{
   "spring-boot" = 18080
   "embedded-glassfish" = 18081
@@ -61,6 +75,7 @@ function Wait-Ready {
   param(
     [string]$RuntimeName,
     [int]$Port,
+    [System.Diagnostics.Process]$RuntimeProcess,
     [int]$TimeoutSeconds = 120
   )
 
@@ -69,6 +84,13 @@ function Wait-Ready {
   $lastObserved = "no response observed"
 
   while ((Get-Date) -lt $deadline) {
+    if ($null -ne $RuntimeProcess) {
+      $RuntimeProcess.Refresh()
+      if ($RuntimeProcess.HasExited) {
+        throw "$RuntimeName exited before becoming ready. Exit code: $($RuntimeProcess.ExitCode). Last observed: $lastObserved"
+      }
+    }
+
     try {
       $response = Invoke-WebRequest -UseBasicParsing -Uri $readyUrl -TimeoutSec 2
       if ($response.StatusCode -eq 200) {
@@ -91,17 +113,22 @@ function Wait-Ready {
 
 function Assert-NewFile {
   param(
+    [string]$Path
+  )
+
+  if (Test-Path -LiteralPath $Path) {
+    throw "Output already exists: $Path. Pass -Force to overwrite."
+  }
+}
+
+function Prepare-OutputFile {
+  param(
     [string]$Path,
     [switch]$ForceOverwrite
   )
 
-  if (Test-Path $Path) {
-    if ($ForceOverwrite) {
-      Remove-Item -LiteralPath $Path -Force
-      return
-    }
-
-    throw "Output already exists: $Path. Pass -Force to overwrite."
+  if ((Test-Path -LiteralPath $Path) -and $ForceOverwrite) {
+    Remove-Item -LiteralPath $Path -Force
   }
 }
 
@@ -122,7 +149,7 @@ function ConvertTo-RelativePath {
   param([string]$Path)
 
   try {
-    return Resolve-Path -Path $Path -Relative
+    return Resolve-Path -LiteralPath $Path -Relative
   } catch {
     return $Path
   }
@@ -138,18 +165,24 @@ $selectedRuntimes = if ($Runtime -eq "all") {
 
 foreach ($runtimeName in $selectedRuntimes) {
   $port = $runtimePorts[$runtimeName]
+  $operationsLimit = 100
+  $baseUrl = if ($UseDockerK6) { "http://host.docker.internal:$port" } else { "http://localhost:$port" }
+  $runtimeLogPrefix = Join-Path $rawOutputDir "$DateStamp-$runtimeName-$Dataset-$Scenario"
   $gcLogPath = Join-Path $rawOutputDir "$DateStamp-$runtimeName-$Dataset-$Scenario-runtime-gc.log"
-  Assert-NewFile -Path $gcLogPath -ForceOverwrite:$Force
+  $runtimeOutPath = "$runtimeLogPrefix-runtime-out.log"
+  $runtimeErrPath = "$runtimeLogPrefix-runtime-err.log"
 
-  foreach ($vus in $VuLevels) {
-    for ($run = 1; $run -le $Runs; $run++) {
-      $prefix = "$DateStamp-$runtimeName-$Dataset-$Scenario-vu-$vus-run-$run"
-      Assert-NewFile -Path (Join-Path $rawOutputDir "$prefix-k6.json") -ForceOverwrite:$Force
-      Assert-NewFile -Path (Join-Path $rawOutputDir "$prefix-metadata.json") -ForceOverwrite:$Force
-      Assert-NewFile -Path (Join-Path $rawOutputDir "$prefix-postgres-stats.txt") -ForceOverwrite:$Force
-      Assert-NewFile -Path (Join-Path $rawOutputDir "$prefix-postgres-reset.txt") -ForceOverwrite:$Force
-    }
+  if (!$Force) {
+    Assert-NewFile -Path $gcLogPath
+    Assert-NewFile -Path $runtimeOutPath
+    Assert-NewFile -Path $runtimeErrPath
   }
+
+  Invoke-Native -FilePath (Join-Path $PSScriptRoot "init-db.ps1") -ArgumentList @("-Dataset", $Dataset)
+
+  Prepare-OutputFile -Path $gcLogPath -ForceOverwrite:$Force
+  Prepare-OutputFile -Path $runtimeOutPath -ForceOverwrite:$Force
+  Prepare-OutputFile -Path $runtimeErrPath -ForceOverwrite:$Force
 
   $gcLogPathForJvm = $gcLogPath.Replace("\", "/")
   $jvmArgs = @("-Xlog:gc*:file=$($gcLogPathForJvm):time,uptime,level,tags")
@@ -173,10 +206,12 @@ foreach ($runtimeName in $selectedRuntimes) {
     ) `
     -WorkingDirectory $root `
     -PassThru `
+    -RedirectStandardOutput $runtimeOutPath `
+    -RedirectStandardError $runtimeErrPath `
     -WindowStyle Hidden
 
   try {
-    Wait-Ready -RuntimeName $runtimeName -Port $port
+    Wait-Ready -RuntimeName $runtimeName -Port $port -RuntimeProcess $runtimeProcess
 
     foreach ($vus in $VuLevels) {
       for ($run = 1; $run -le $Runs; $run++) {
@@ -186,13 +221,16 @@ foreach ($runtimeName in $selectedRuntimes) {
         $postgresStatsPath = Join-Path $rawOutputDir "$prefix-postgres-stats.txt"
         $postgresResetPath = Join-Path $rawOutputDir "$prefix-postgres-reset.txt"
 
-        Assert-NewFile -Path $k6Path -ForceOverwrite:$Force
-        Assert-NewFile -Path $metadataPath -ForceOverwrite:$Force
-        Assert-NewFile -Path $postgresStatsPath -ForceOverwrite:$Force
-        Assert-NewFile -Path $postgresResetPath -ForceOverwrite:$Force
+        if (!$Force) {
+          Assert-NewFile -Path $k6Path
+          Assert-NewFile -Path $metadataPath
+          Assert-NewFile -Path $postgresStatsPath
+          Assert-NewFile -Path $postgresResetPath
+        }
 
         Invoke-Native -FilePath (Join-Path $PSScriptRoot "init-db.ps1") -ArgumentList @("-Dataset", $Dataset)
 
+        Prepare-OutputFile -Path $postgresResetPath -ForceOverwrite:$Force
         Invoke-Native -FilePath (Join-Path $PSScriptRoot "capture-postgres-stats.ps1") -ArgumentList @(
           "-OutputPath",
           $postgresResetPath,
@@ -213,11 +251,11 @@ foreach ($runtimeName in $selectedRuntimes) {
           "-Scenario",
           $Scenario,
           "-BaseUrl",
-          "http://host.docker.internal:$port",
+          $baseUrl,
           "-SummaryPath",
           $k6Path,
           "-OperationsLimit",
-          "100",
+          "$operationsLimit",
           "-Vus",
           "$vus",
           "-Duration",
@@ -227,6 +265,7 @@ foreach ($runtimeName in $selectedRuntimes) {
           $k6Args += "-UseDocker"
         }
 
+        Prepare-OutputFile -Path $k6Path -ForceOverwrite:$Force
         Invoke-Native -FilePath (Join-Path $PSScriptRoot "run-k6.ps1") -ArgumentList $k6Args
 
         $rssAfterJson = & (Join-Path $PSScriptRoot "capture-runtime-rss.ps1") `
@@ -238,6 +277,7 @@ foreach ($runtimeName in $selectedRuntimes) {
         }
         $rssAfter = $rssAfterJson | ConvertFrom-Json
 
+        Prepare-OutputFile -Path $postgresStatsPath -ForceOverwrite:$Force
         Invoke-Native -FilePath (Join-Path $PSScriptRoot "capture-postgres-stats.ps1") -ArgumentList @(
           "-OutputPath",
           $postgresStatsPath,
@@ -253,8 +293,14 @@ foreach ($runtimeName in $selectedRuntimes) {
           run = $run
           duration = $Duration
           k6Path = ConvertTo-RelativePath $k6Path
+          postgresResetPath = ConvertTo-RelativePath $postgresResetPath
           postgresStatsPath = ConvertTo-RelativePath $postgresStatsPath
           gcLogPath = ConvertTo-RelativePath $gcLogPath
+          runtimeStdoutPath = ConvertTo-RelativePath $runtimeOutPath
+          runtimeStderrPath = ConvertTo-RelativePath $runtimeErrPath
+          baseUrl = $baseUrl
+          operationsLimit = $operationsLimit
+          useDockerK6 = [bool]$UseDockerK6
           rssBefore = $rssBefore
           rssAfter = $rssAfter
           measuredAt = (Get-Date).ToUniversalTime().ToString("o")
