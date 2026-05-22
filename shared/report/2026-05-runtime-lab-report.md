@@ -83,6 +83,50 @@ Additional run, 2026-05-21:
 The recorded rows were rerun after adding explicit `summaryTrendStats` to the k6 scenarios so p99 is preserved in raw JSON.
 The `bounded-operational-day` scenario exists because the large dataset can contain many delayed shipments. It keeps the endpoint behavior realistic by using the paginated contract instead of transferring every delayed row on each operational request.
 
+## 5.1 Phase 2 Realistic Operational Benchmark
+
+Scenario: `realistic-operational-day`
+
+Traffic mix:
+
+- 70% tracking reads
+- 10% delayed shipments, bounded to 100 rows
+- 5% route delay summary
+- 5% customer volume summary
+- 10% event ingestion writes
+
+Each runtime was measured with three large-dataset runs. Ranking is based on median behavior across runs, not a single run. Before measurement, each packaged runtime passed a smoke `POST /shipments/TRK-00000001/events` request returning `202 Accepted`.
+
+Individual Phase 2 runs:
+
+| Runtime | Run | p50 | p95 | p99 | Throughput | Error rate | Check failures | Raw |
+|---|---:|---:|---:|---:|---:|---:|---:|---|
+| Spring Boot | 1 | 21.39 ms | 130.74 ms | 223.02 ms | 71.37 req/s | 0.00% | 0 | `shared/report/raw/2026-05-21-spring-boot-large-realistic-operational-day-run-1.json` |
+| Spring Boot | 2 | 51.43 ms | 359.03 ms | 594.74 ms | 49.36 req/s | 0.00% | 0 | `shared/report/raw/2026-05-21-spring-boot-large-realistic-operational-day-run-2.json` |
+| Spring Boot | 3 | 36.59 ms | 340.50 ms | 787.75 ms | 53.36 req/s | 0.00% | 0 | `shared/report/raw/2026-05-21-spring-boot-large-realistic-operational-day-run-3.json` |
+| Embedded GlassFish | 1 | 4.66 ms | 55.13 ms | 70.42 ms | 88.10 req/s | 0.00% | 0 | `shared/report/raw/2026-05-21-embedded-glassfish-large-realistic-operational-day-run-1.json` |
+| Embedded GlassFish | 2 | 4.47 ms | 58.77 ms | 111.85 ms | 86.46 req/s | 0.00% | 0 | `shared/report/raw/2026-05-21-embedded-glassfish-large-realistic-operational-day-run-2.json` |
+| Embedded GlassFish | 3 | 6.96 ms | 84.42 ms | 184.49 ms | 80.93 req/s | 0.00% | 0 | `shared/report/raw/2026-05-21-embedded-glassfish-large-realistic-operational-day-run-3.json` |
+| Payara Micro | 1 | 20.45 ms | 139.42 ms | 238.61 ms | 70.91 req/s | 0.00% | 0 | `shared/report/raw/2026-05-21-payara-micro-large-realistic-operational-day-run-1.json` |
+| Payara Micro | 2 | 16.32 ms | 135.76 ms | 294.72 ms | 71.17 req/s | 0.00% | 0 | `shared/report/raw/2026-05-21-payara-micro-large-realistic-operational-day-run-2.json` |
+| Payara Micro | 3 | 11.79 ms | 110.31 ms | 184.52 ms | 75.61 req/s | 0.00% | 0 | `shared/report/raw/2026-05-21-payara-micro-large-realistic-operational-day-run-3.json` |
+
+Aggregate Phase 2 results:
+
+| Runtime | Median p50 | Median p95 | Median p99 | Median throughput | Worst error rate |
+|---|---:|---:|---:|---:|---:|
+| Embedded GlassFish | 4.66 ms | 58.77 ms | 111.85 ms | 86.46 req/s | 0.00% |
+| Payara Micro | 16.32 ms | 135.76 ms | 238.61 ms | 71.17 req/s | 0.00% |
+| Spring Boot | 36.59 ms | 340.50 ms | 594.74 ms | 53.36 req/s | 0.00% |
+
+In this workstation run, Embedded GlassFish had the strongest median latency and throughput in the realistic write/read mix. Payara Micro was second. Spring Boot showed higher variance and slower median p95/p99 in this specific Phase 2 scenario. This is evidence for the lab configuration, not a universal runtime ranking.
+
+`pg_stat_statements` was not enabled in the PostgreSQL container, so query-level DB attribution was not captured. Raw notes are stored at:
+
+- `shared/report/raw/2026-05-21-spring-boot-large-realistic-operational-day-postgres-stats.txt`
+- `shared/report/raw/2026-05-21-embedded-glassfish-large-realistic-operational-day-postgres-stats.txt`
+- `shared/report/raw/2026-05-21-payara-micro-large-realistic-operational-day-postgres-stats.txt`
+
 ## 6. Startup and RSS
 
 | Runtime | Ready after | RSS | Java processes | Notes |
@@ -103,16 +147,16 @@ The `bounded-operational-day` scenario exists because the large dataset can cont
 
 | Situation | Recommended runtime | Reason |
 |---|---|---|
-| Ecosystem and hiring matter most | Spring Boot | To be validated by implementation and operations notes |
-| Jakarta EE standard API is the priority | Embedded GlassFish | Viable in the tested slice: same DB-backed contract, same read and mixed k6 scenarios, low friction after launcher/pool config was documented; large bounded workload stayed close to Spring Boot in this workstation run |
-| Jakarta EE micro runtime with production-oriented features | Payara Micro | Strong Phase 1 latency numbers on small/medium datasets; startup/RSS is heavier than Spring Boot and large bounded p95 was slower in this workstation run, so production recommendation still needs ops/observability validation |
+| Ecosystem and hiring matter most | Spring Boot | Still the default choice when team familiarity, library ecosystem, and operational conventions dominate. In this lab's Phase 2 workload it was not the fastest runtime, so performance should not be assumed without measurement. |
+| Jakarta EE standard API is the priority | Embedded GlassFish | Strongest Phase 2 median latency/throughput in this workstation run with the same DB-backed contract and real event writes. It remains weaker on documentation/observability polish, but the runtime result is credible enough for a serious follow-up post. |
+| Jakarta EE micro runtime with production-oriented features | Payara Micro | Middle result in Phase 2: better median p95/p99 than Spring Boot here, slower than Embedded GlassFish. Startup/RSS remains heavier than Spring Boot in this workstation run. |
 
 ## 9. Limitations
 
 - Phase 1 is a modular monolith, not microservices.
 - Phase 1 does not test Kafka, PostGIS, native image, Kubernetes, or cloud autoscaling.
 - Results only apply to the tested dataset, machine, JVM, and configuration profile.
-- Large dataset has one bounded operational benchmark. It does not yet include repeated runs, warmup separation, higher VU counts, GC logs, database metrics, or percentile confidence intervals.
+- Large dataset has bounded and realistic operational benchmarks. The realistic benchmark has three runs per runtime, but still lacks warmup separation, higher VU counts, GC logs, DB query attribution, and percentile confidence intervals.
 - Spring Boot, Embedded GlassFish, and Payara Micro now use connection pooling. These rows still do not cover production tuning, clustering, observability, or stress levels beyond the current 10 VU workload.
 
 ## 10. Execution Policy
@@ -134,6 +178,7 @@ No runtime gets a result row until:
 - Spring Boot tracking read: implemented
 - Spring Boot operations endpoints: implemented with DB-backed reads
 - Spring Boot delayed shipments windowing: implemented with `limit`/`offset` validation
+- Spring Boot event ingestion persistence: implemented against PostgreSQL
 - Spring Boot k6 read workload: implemented, run with Dockerized k6, raw summary preserved
 - Spring Boot mixed operational workload: implemented, run with Dockerized k6, raw summary preserved
 - Startup probe: implemented; it measures elapsed readiness polling time after the runtime is started by the caller
@@ -143,6 +188,7 @@ No runtime gets a result row until:
 - Embedded GlassFish operations endpoints: implemented against PostgreSQL
 - Embedded GlassFish delayed shipments windowing: implemented with `limit`/`offset` validation
 - Embedded GlassFish PostgreSQL pooling: implemented with HikariCP
+- Embedded GlassFish event ingestion persistence: implemented against PostgreSQL
 - Embedded GlassFish k6 read workload: run with Dockerized k6, raw summary preserved
 - Embedded GlassFish mixed operational workload: run with Dockerized k6, raw summary preserved
 - Payara Micro resource slice: implemented
@@ -151,13 +197,15 @@ No runtime gets a result row until:
 - Payara Micro operations endpoints: implemented against PostgreSQL
 - Payara Micro delayed shipments windowing: implemented with `limit`/`offset` validation
 - Payara Micro PostgreSQL pooling: implemented with HikariCP
+- Payara Micro event ingestion persistence: implemented against PostgreSQL
 - Payara Micro k6 read workload: run with Dockerized k6, raw summary preserved
 - Payara Micro mixed operational workload: run with Dockerized k6, raw summary preserved
 - Packaged startup/RSS measurement: implemented and run for all three runtimes
 - Bounded large operational workload: implemented and run with Dockerized k6 for all three runtimes
-- Event ingestion workload: implemented, but persistence endpoint is not implemented
-- Event ingestion persistence: not included in first execution slice
+- Event ingestion workload: implemented against real persistence
+- Event ingestion persistence: implemented in all three runtimes
 - Large dataset benchmark: included for bounded operational workload
+- Realistic operational benchmark: implemented and run three times per runtime on `large`
 
 Full available validation on 2026-05-20 passed:
 
@@ -187,7 +235,14 @@ Additional validation on 2026-05-21 passed:
 - `.\scripts\run-k6.ps1 -Scenario bounded-operational-day -BaseUrl http://host.docker.internal:18080 -SummaryPath shared\report\raw\2026-05-21-spring-boot-large-bounded-operational-day.json -OperationsLimit 100 -UseDocker`
 - `.\scripts\run-k6.ps1 -Scenario bounded-operational-day -BaseUrl http://host.docker.internal:18081 -SummaryPath shared\report\raw\2026-05-21-embedded-glassfish-large-bounded-operational-day.json -OperationsLimit 100 -UseDocker`
 - `.\scripts\run-k6.ps1 -Scenario bounded-operational-day -BaseUrl http://host.docker.internal:18082 -SummaryPath shared\report\raw\2026-05-21-payara-micro-large-bounded-operational-day.json -OperationsLimit 100 -UseDocker`
+- `mvn test`
+- `.\scripts\prepare-runtimes.ps1`
+- `.\scripts\init-db.ps1 -Dataset large`
+- packaged smoke `POST /shipments/TRK-00000001/events` returned `202 Accepted` for Spring Boot, Embedded GlassFish, and Payara Micro
+- `.\scripts\run-runtime-k6-repetitions.ps1 -Runtime spring-boot -Port 18080 -Scenario realistic-operational-day -Runs 3 -Dataset large`
+- `.\scripts\run-runtime-k6-repetitions.ps1 -Runtime embedded-glassfish -Port 18081 -Scenario realistic-operational-day -Runs 3 -Dataset large`
+- `.\scripts\run-runtime-k6-repetitions.ps1 -Runtime payara-micro -Port 18082 -Scenario realistic-operational-day -Runs 3 -Dataset large`
 
 ## 12. Next Plan Recommendation
 
-Recommended next plan: add database-side observability for the benchmark runs: `pg_stat_statements`, connection pool metrics, JVM GC logs, and at least three repeated runs per runtime. The current large bounded benchmark is useful, but a serious report should not overclaim from a single run without DB/JVM visibility.
+Recommended next plan: enable `pg_stat_statements`, capture JVM GC logs, and run a ramp-up matrix at 10, 25, 50, and 100 VUs. Phase 2 is now strong enough for a serious post, but DB/JVM attribution is still needed before explaining why each runtime behaved the way it did.
