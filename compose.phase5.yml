@@ -1,0 +1,116 @@
+name: enterprise-runtime-lab-phase5
+
+x-runtime-environment: &runtime-environment
+  PORT: "8080"
+  JAVA_OPTS: "-Xms512m -Xmx512m"
+  SHIPMENT_DB_URL: "jdbc:postgresql://postgres:5432/shipments"
+  SHIPMENT_DB_USER: "shipments"
+  SHIPMENT_DB_PASSWORD: "shipments"
+  SHIPMENT_DB_POOL_MAX: "20"
+  SHIPMENT_DB_POOL_MIN_IDLE: "5"
+  SHIPMENT_DB_POOL_CONNECTION_TIMEOUT_MS: "30000"
+  SHIPMENT_DB_POOL_IDLE_TIMEOUT_MS: "600000"
+  SHIPMENT_DB_POOL_MAX_LIFETIME_MS: "1800000"
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    command: ["postgres", "-c", "shared_preload_libraries=pg_stat_statements", "-c", "pg_stat_statements.track=all"]
+    shm_size: "512mb"
+    environment:
+      POSTGRES_DB: shipments
+      POSTGRES_USER: shipments
+      POSTGRES_PASSWORD: shipments
+    ports:
+      - "55432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U shipments -d shipments"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  db-seed:
+    build:
+      context: .
+      dockerfile: Dockerfile.seed
+    environment:
+      PGHOST: postgres
+      PGPORT: "5432"
+      PGDATABASE: shipments
+      PGUSER: shipments
+      PGPASSWORD: shipments
+      SEED_DATASET: ${SEED_DATASET:-large}
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  spring-boot:
+    build:
+      context: .
+      dockerfile: Dockerfile.runtime
+    environment:
+      <<: *runtime-environment
+      RUNTIME: spring-boot
+    ports:
+      - "18080:8080"
+    depends_on:
+      db-seed:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8080/ready >/dev/null"]
+      interval: 10s
+      timeout: 3s
+      retries: 30
+
+  embedded-glassfish:
+    build:
+      context: .
+      dockerfile: Dockerfile.runtime
+    environment:
+      <<: *runtime-environment
+      RUNTIME: embedded-glassfish
+    ports:
+      - "18081:8080"
+    depends_on:
+      db-seed:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8080/ready >/dev/null"]
+      interval: 10s
+      timeout: 3s
+      retries: 30
+
+  payara-micro:
+    build:
+      context: .
+      dockerfile: Dockerfile.runtime
+    environment:
+      <<: *runtime-environment
+      RUNTIME: payara-micro
+    ports:
+      - "18082:8080"
+    depends_on:
+      db-seed:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8080/ready >/dev/null"]
+      interval: 10s
+      timeout: 3s
+      retries: 30
+
+  k6:
+    image: grafana/k6:0.54.0
+    profiles: ["benchmark"]
+    working_dir: /work
+    volumes:
+      - .:/work
+    environment:
+      BASE_URL: ${TARGET_BASE_URL:-http://spring-boot:8080}
+      OPERATIONS_LIMIT: ${OPERATIONS_LIMIT:-100}
+      VUS: ${VUS:-25}
+      DURATION: ${DURATION:-60s}
+    command:
+      - run
+      - --summary-export
+      - ${K6_SUMMARY_PATH:-shared/report/replications/phase5-compose-k6.json}
+      - shared/benchmark/k6/${SCENARIO:-realistic-operational-day}.js

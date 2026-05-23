@@ -13,6 +13,25 @@ Reproducible JVM runtime lab for comparing Spring Boot, Embedded GlassFish, and 
 - k6 benchmark scenarios
 - Technical report with raw results and limitations
 - Bounded large-dataset operational benchmark
+- Phase 5 container replication path for Docker Compose and Railway
+
+## Phase 5 Docker Compose and Railway
+
+Run the containerized replication smoke with all three runtimes:
+
+```powershell
+.\scripts\run-phase5-compose.ps1 -Runtime all -Dataset large -Build -DownFirst
+```
+
+Add a short k6 smoke:
+
+```powershell
+.\scripts\run-phase5-compose.ps1 -Runtime all -Dataset large -RunK6 -Vus 25 -Duration 60s
+```
+
+Railway is supported as a multi-service deployment: one Railway PostgreSQL service, one seed service using `Dockerfile.seed`, and one runtime service per app using `Dockerfile.runtime` with `RUNTIME=spring-boot`, `RUNTIME=embedded-glassfish`, or `RUNTIME=payara-micro`.
+
+See [docs/phase-5-railway-replication.md](docs/phase-5-railway-replication.md).
 
 ## Start PostgreSQL
 

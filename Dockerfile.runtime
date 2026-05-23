@@ -1,0 +1,43 @@
+FROM maven:3.9.9-eclipse-temurin-21 AS build
+
+ARG GLASSFISH_EMBEDDED_VERSION=8.0.2
+ARG PAYARA_MICRO_VERSION=7.2026.4
+
+WORKDIR /workspace
+COPY pom.xml ./
+COPY apps ./apps
+
+RUN mvn -q package -DskipTests \
+  && mkdir -p /opt/enterprise-runtime-lab/glassfish /opt/enterprise-runtime-lab/payara \
+  && cp apps/spring-boot/target/spring-boot-0.1.0-SNAPSHOT.jar /opt/enterprise-runtime-lab/spring-boot.jar \
+  && cp apps/embedded-glassfish/target/embedded-glassfish-0.1.0-SNAPSHOT.war /opt/enterprise-runtime-lab/embedded-glassfish.war \
+  && cp apps/payara-micro/target/payara-micro-0.1.0-SNAPSHOT.war /opt/enterprise-runtime-lab/payara-micro.war \
+  && mvn -q dependency:copy -Dartifact=org.glassfish.main.extras:glassfish-embedded-all:${GLASSFISH_EMBEDDED_VERSION}:jar -DoutputDirectory=/opt/enterprise-runtime-lab/glassfish \
+  && mvn -q dependency:copy -Dartifact=fish.payara.extras:payara-micro:${PAYARA_MICRO_VERSION}:jar -DoutputDirectory=/opt/enterprise-runtime-lab/payara
+
+FROM eclipse-temurin:21-jre
+
+ARG GLASSFISH_EMBEDDED_VERSION=8.0.2
+ARG PAYARA_MICRO_VERSION=7.2026.4
+
+ENV GLASSFISH_EMBEDDED_VERSION=${GLASSFISH_EMBEDDED_VERSION}
+ENV PAYARA_MICRO_VERSION=${PAYARA_MICRO_VERSION}
+ENV RUNTIME=spring-boot
+ENV PORT=8080
+ENV SHIPMENT_DB_POOL_MAX=20
+ENV SHIPMENT_DB_POOL_MIN_IDLE=5
+ENV SHIPMENT_DB_POOL_CONNECTION_TIMEOUT_MS=30000
+ENV SHIPMENT_DB_POOL_IDLE_TIMEOUT_MS=600000
+ENV SHIPMENT_DB_POOL_MAX_LIFETIME_MS=1800000
+
+WORKDIR /opt/enterprise-runtime-lab
+COPY --from=build /opt/enterprise-runtime-lab /opt/enterprise-runtime-lab
+COPY scripts/docker-runtime-entrypoint.sh /usr/local/bin/docker-runtime-entrypoint.sh
+
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends wget \
+  && rm -rf /var/lib/apt/lists/* \
+  && chmod +x /usr/local/bin/docker-runtime-entrypoint.sh
+
+EXPOSE 8080
+ENTRYPOINT ["docker-runtime-entrypoint.sh"]
