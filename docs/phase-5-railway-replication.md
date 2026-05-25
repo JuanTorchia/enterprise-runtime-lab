@@ -2,6 +2,8 @@
 
 Phase 5 validates that the benchmark lab can run outside the original workstation without paid infrastructure. The goal is reproducibility, not a universal production benchmark.
 
+Use a dedicated disposable PostgreSQL database. The seed container resets benchmark tables with `DROP TABLE ... CASCADE`; it must not point at a shared or production database.
+
 ## What Phase 5 Adds
 
 - A Docker runtime image that can run:
@@ -56,6 +58,8 @@ For the full Phase 4 fairness matrix, keep using:
 
 Phase 5 Compose smoke is intentionally shorter. It proves the containerized protocol works on another host. It does not replace the longer Phase 4 benchmark matrix.
 
+The current Phase 4 harness preserves full k6 console output for future runs. Older raw Phase 4 artifacts preserve k6 summary JSON and metadata, but not complete k6 stdout/stderr.
+
 ## Direct Docker Compose
 
 For contributors who do not want the wrapper script:
@@ -78,6 +82,8 @@ docker compose -f compose.phase5.yml --profile benchmark run --rm k6
 ## Railway Deployment Model
 
 Railway should be configured as a multi-service project, not as a single Docker Compose deployment.
+
+Use a dedicated Railway project and a disposable Railway PostgreSQL service. The `seed` service is destructive by design and should only run against the benchmark database.
 
 Recommended services:
 
@@ -185,6 +191,21 @@ They should not be mixed into the Phase 4 local fairness table unless the same m
 - runtime logs
 
 For the blog post, use Railway as evidence that the project is deployable and externally reproducible. Use Phase 4 as the main controlled local benchmark unless Phase 5 later captures a full external matrix.
+
+Minimum metadata for a Railway smoke:
+
+- git commit;
+- Railway project/environment name;
+- Railway region;
+- service list;
+- dataset;
+- runtime versions;
+- Java/JVM settings;
+- public URLs used for smoke;
+- `/ready` results;
+- k6 smoke summary, if run;
+- startup logs;
+- shutdown/removal evidence after the smoke.
 
 ## Cost Control
 

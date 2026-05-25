@@ -14,6 +14,10 @@ Phase 1 compares:
 
 The shared application is `shipment-intelligence`: tracking reads, event ingestion, operational summaries, PostgreSQL persistence, health/readiness, and benchmark scripts.
 
+Methodological spoiler for the article: the comparison did not end where the early runs suggested. Phase 2 and Phase 3 made Embedded GlassFish look especially strong and forced a more serious Jakarta EE evaluation. Phase 4 then tightened the methodology with one supported JDK, separated warmup, longer measured windows, fixed JVM budget, explicit pool settings, and stronger DB attribution. Under that fairer local run, Spring Boot produced the best median latency/throughput profile for this workload. That does not invalidate GlassFish or Payara; it changes the story into a more useful one: modern Jakarta EE is viable, but Spring Boot remains the pragmatic greenfield default for this team unless there is a deliberate Jakarta EE reason.
+
+For Jakarta EE readers: this was not an attempt to judge Jakarta EE as nostalgia or legacy. Embedded GlassFish and Payara Micro implemented the same functional contract as Spring Boot: endpoints, PostgreSQL persistence, event writes, health/readiness, pooling, packaging, and container execution. The friction we felt was mostly around learning, wiring, packaging, logs, datasource configuration, and runtime interpretation, not around the Jakarta APIs themselves.
+
 ## 3. Methodology
 
 Every runtime must use:
@@ -25,6 +29,8 @@ Every runtime must use:
 - documented build and run commands.
 
 Results are invalid if a runtime implements a different behavior for the measured endpoint.
+
+This is not a pure runtime benchmark. The measured path includes HTTP handling, JSON serialization, JDBC access, connection pooling, PostgreSQL aggregation work, Dockerized k6, and the host machine. Phase 4 is the fairest local comparison in this lab, but not a universal production ranking.
 
 Startup measurement uses `scripts/prepare-runtimes.ps1` once, then `scripts/measure-runtime.ps1 -Packaged` to launch the prebuilt artifact, poll `/ready`, capture Java RSS, and stop the process tree. The `readyAfterMs` value is elapsed time from packaged process launch to HTTP 200.
 
@@ -85,6 +91,7 @@ Additional Phase 4 run, 2026-05-22:
 - DB pool settings: explicit Phase 4 metadata captured for all runtimes. Jakarta runtimes were launched with max 20, min idle 5, connection timeout 30s, idle timeout 600s, max lifetime 1800s. Spring Boot kept its application-configured Hikari pool.
 - Attribution: `pg_stat_statements` reset after warmup and before measurement, before/after RSS, runtime stdout/stderr, and JVM GC logs
 - Execution shape: packaged runtimes, one runtime active at a time, Dockerized k6
+- Harness update after reviewer feedback: future Phase 4 runs also preserve full k6 console output beside each k6 summary JSON. The already-recorded 2026-05-22 Phase 4 matrix preserved k6 summary JSON and metadata, but not complete k6 console stdout/stderr.
 
 ## 5. Raw Results
 
@@ -242,7 +249,7 @@ The matrix produced 18 measured runs: 3 runtimes x 2 VU levels x 3 runs. The val
 
 100 VUs is the pressure load and the main comparison point. Phase 4 changes the Phase 3 headline: Spring Boot now has the strongest median p95/p99 and throughput. Payara Micro is the strongest Jakarta EE result at 100 VUs by p50 and throughput, and it completed the measured runs with zero k6 check failures. Embedded GlassFish remains viable, but it no longer leads the tail-latency comparison once the supported JDK, fixed JVM budget, warmup, and longer windows are applied.
 
-The check failures should not be hidden. They are preserved in the raw k6 summaries and metadata as benchmark results: Spring Boot had 2 grouped check failures at 25 VUs and 25 at 100 VUs; Embedded GlassFish had 5 at 100 VUs; Payara Micro had 0 measured check failures. During execution, k6 printed low-rate Docker `host.docker.internal` dial timeout messages, but those console lines are not preserved in the raw JSON artifacts. The preserved evidence is therefore the k6 failure counts and nonzero error-rate rows, not a proven root-cause attribution. This reinforces why external replication remains Phase 5.
+The check failures should not be hidden. They are preserved in the raw k6 summaries and metadata as benchmark results: Spring Boot had 2 grouped check failures at 25 VUs and 25 at 100 VUs; Embedded GlassFish had 5 at 100 VUs; Payara Micro had 0 measured check failures. During execution, k6 printed low-rate Docker `host.docker.internal` dial timeout messages, but those console lines were not preserved in the 2026-05-22 raw JSON artifacts. The preserved evidence is therefore the k6 failure counts and nonzero error-rate rows, not a proven root-cause attribution. The harness now preserves full k6 console output for future runs. This reinforces why external replication remains Phase 5.
 
 Phase 4 also changes the operational-readiness caveat for Payara Micro. The Phase 3 unsupported-JDK warning is resolved in Phase 4: Payara preflight passed on Temurin 21 with `unsupportedJdkDetected: false`. Runtime stderr still is not completely clean across the app-server runtimes; the report keeps those logs as operational friction rather than ignoring them.
 
@@ -287,6 +294,17 @@ This is the practical decision guide I would use after the lab. It combines meas
 | Need a Jakarta EE alternative with the cleanest measured correctness under pressure in Phase 4 | Payara Micro | Payara Micro had zero measured k6 check failures at 25 and 100 VUs in Phase 4. The tradeoff is higher RSS and more runtime-specific interpretation work. |
 | Need to challenge a migration assumption with evidence before rewriting | Run this lab first | The biggest lesson is not "pick runtime X." It is that runtime migration arguments should be tested with the application's real workload, data shape, and operational constraints. |
 
+Decision risk matrix:
+
+| Context | Migration/delivery risk | Practical guidance |
+|---|---:|---|
+| Greenfield, team already knows Spring | Low with Spring Boot, medium/high with Jakarta EE | Start with Spring Boot unless Jakarta EE is a deliberate organizational constraint. |
+| Existing Spring estate | Low staying on Spring, high switching runtime without a strong reason | Do not switch because a benchmark looked interesting; require a platform reason. |
+| Existing Jakarta EE estate | Medium staying and modernizing, high rewriting to Spring Boot | Benchmark Payara Micro or Embedded GlassFish before proposing a rewrite. |
+| Existing Payara operations knowledge | Low/medium with Payara Micro | Payara Micro is the first Jakarta EE runtime I would test. |
+| Existing GlassFish/Jakarta codebase without full app-server needs | Medium with Embedded GlassFish | Evaluate Embedded GlassFish as a lean executable path before dismissing GlassFish by reputation. |
+| Production decision dominated by observability/support/hiring | Usually lower with Spring Boot for this team | Performance alone is not enough; operational maturity and team skill decide the risk. |
+
 The narrow answer to "when would I use GlassFish or Payara instead of Spring Boot?" is:
 
 - I would use Payara Micro when the organization already has Payara/Jakarta EE knowledge, wants WAR-based deployment, or needs a Jakarta EE micro runtime with strong pressure-run correctness in this lab's evidence.
@@ -294,6 +312,8 @@ The narrow answer to "when would I use GlassFish or Payara instead of Spring Boo
 - I would stay with Spring Boot for a greenfield API unless there is a deliberate Jakarta EE reason, because the development experience, ecosystem, memory footprint, and Phase 4 local performance all favor Spring Boot for this team.
 
 For the post, the most defensible recommendation is not a single winner. It is a decision tree: Spring Boot is the default greenfield recommendation for this team; Payara Micro is the strongest Jakarta EE pressure-run result; Embedded GlassFish is the most interesting Jakarta EE surprise and deserves evaluation before dismissing modern GlassFish.
+
+My practical decision after the experiment: if I were starting a new product with a team that already knows Spring, I would use Spring Boot. Not because Jakarta EE cannot solve the problem, but because delivery cost, documentation, hiring, integrations, and operations favor Spring for this team. If the organization already has Jakarta EE, WARs, Payara, or GlassFish, this experiment would make me pause before proposing a Spring Boot migration. Payara Micro and Embedded GlassFish do not win by default, but they justify a serious test before a rewrite.
 
 ## 10. Development Experience Journal
 
@@ -326,11 +346,13 @@ The honest wording is not "Spring Boot is always better" or "Jakarta EE is harde
 - Results only apply to the tested dataset, machine, JVM, and configuration profile.
 - Large dataset has bounded and realistic operational benchmarks. Phase 3 adds higher VU counts, DB query attribution, before/after RSS, and GC logs, but still runs on one workstation with short 30-second samples and no independent environment replication.
 - Phase 4 improves local fairness with same-JDK execution, separated warmup, longer measured windows, fixed JVM budget, and explicit pool settings. It still runs on one workstation; external replication is Phase 5.
+- Phase 4 is DB-heavy and does not isolate runtime behavior from PostgreSQL aggregation behavior, JDBC/pool behavior, Dockerized k6, or host-machine noise.
 - Spring Boot, Embedded GlassFish, and Payara Micro now use connection pooling. These rows still do not cover production tuning, clustering, observability, longer soak tests, or stress levels beyond the current 100 VU workload.
 - Payara Micro was measured on an unsupported JDK in Phase 3. Phase 4 reran the fair comparison on Temurin 21 and the Payara preflight passed without the unsupported-JDK warning.
 - Embedded GlassFish and Payara Micro emitted runtime stderr warnings/errors during startup. Phase 3 k6 observed no HTTP errors; Phase 4 preserved low-rate HTTP/check failures in the raw summaries. The report treats runtime logs and failed checks as operational evidence rather than ignoring them.
 - The development experience journal is explicitly subjective and biased by prior Spring Boot familiarity. It is useful for the post narrative, but it is not benchmark evidence.
 - The situational decision guide mixes benchmark evidence with subjective delivery judgment. It is meant for article framing and architecture discussion, not as a formal product recommendation for every organization.
+- Railway evidence should be labelled as external portability smoke unless the same Phase 4 matrix is executed with preserved metadata. It should not be used as production performance evidence by itself.
 
 ## 12. Execution Policy
 

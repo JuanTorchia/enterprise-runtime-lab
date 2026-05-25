@@ -190,6 +190,16 @@ $records = foreach ($file in $files) {
   $phase = if ($null -ne $metadata.PSObject.Properties["phase"]) { [string]$metadata.phase } else { "phase3" }
   $duration = if ($null -ne $metadata.PSObject.Properties["duration"]) { [string]$metadata.duration } else { "" }
   $warmupDuration = if ($null -ne $metadata.PSObject.Properties["warmupDuration"]) { [string]$metadata.warmupDuration } else { "" }
+  $k6ExitCode = if ($null -ne $metadata.PSObject.Properties["k6ExitCode"]) {
+    [int](Convert-RequiredNumber -Value $metadata.k6ExitCode -FieldPath "k6ExitCode" -SourcePath $file.FullName)
+  } else {
+    0
+  }
+  $warmupK6ExitCode = if ($null -ne $metadata.PSObject.Properties["warmupK6ExitCode"]) {
+    [int](Convert-RequiredNumber -Value $metadata.warmupK6ExitCode -FieldPath "warmupK6ExitCode" -SourcePath $file.FullName)
+  } else {
+    0
+  }
   $k6Path = Resolve-RepoPath (Get-RequiredString -Object $metadata -FieldPath "k6Path" -SourcePath $file.FullName)
   $warmupK6Path = $null
   if ($null -ne $metadata.PSObject.Properties["warmupK6Path"]) {
@@ -216,6 +226,7 @@ $records = foreach ($file in $files) {
     rps = Get-RequiredNumber -Object $k6 -FieldPath "metrics.http_reqs.rate" -SourcePath $k6Path
     errorRate = (FailedRate -Metric $httpFailed -SourcePath $k6Path) * 100
     checkFailures = [int](Get-RequiredNumber -Object $k6 -FieldPath "metrics.checks.fails" -SourcePath $k6Path)
+    k6ExitCode = $k6ExitCode
     rssBeforeMb = $rssBeforeMb
     rssAfterMb = $rssAfterMb
   }
@@ -239,6 +250,7 @@ $records = foreach ($file in $files) {
       rps = Get-RequiredNumber -Object $warmupK6 -FieldPath "metrics.http_reqs.rate" -SourcePath $warmupK6Path
       errorRate = (FailedRate -Metric $warmupHttpFailed -SourcePath $warmupK6Path) * 100
       checkFailures = [int](Get-RequiredNumber -Object $warmupK6 -FieldPath "metrics.checks.fails" -SourcePath $warmupK6Path)
+      k6ExitCode = $warmupK6ExitCode
       rssBeforeMb = $rssBeforeMb
       rssAfterMb = $rssAfterMb
     }
@@ -261,6 +273,7 @@ $rows = foreach ($group in $groups) {
     medianRps = [math]::Round((Median ([double[]]$items.rps)), 2)
     worstErrorRate = [math]::Round((($items | Measure-Object errorRate -Maximum).Maximum), 2)
     checkFailures = [int](($items | Measure-Object checkFailures -Sum).Sum)
+    worstK6ExitCode = [int](($items | Measure-Object k6ExitCode -Maximum).Maximum)
     medianRssBeforeMb = [math]::Round((Median ([double[]]$items.rssBeforeMb)), 1)
     medianRssAfterMb = [math]::Round((Median ([double[]]$items.rssAfterMb)), 1)
     phase = $first.phase
@@ -282,6 +295,7 @@ if ($AsMarkdown) {
     "medianRps",
     "worstErrorRate",
     "checkFailures",
+    "worstK6ExitCode",
     "medianRssBeforeMb",
     "medianRssAfterMb",
     "phase",
@@ -303,6 +317,7 @@ if ($AsMarkdown) {
       Format-InvariantTwoDecimals $row.medianRps
       Format-InvariantTwoDecimals $row.worstErrorRate
       Format-InvariantNumber $row.checkFailures
+      Format-InvariantNumber $row.worstK6ExitCode
       Format-InvariantOneDecimal $row.medianRssBeforeMb
       Format-InvariantOneDecimal $row.medianRssAfterMb
       Format-MarkdownCell $row.phase
@@ -327,6 +342,7 @@ $sortedRows |
     medianRps,
     worstErrorRate,
     checkFailures,
+    worstK6ExitCode,
     medianRssBeforeMb,
     medianRssAfterMb,
     phase,

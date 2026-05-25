@@ -160,10 +160,16 @@ function Invoke-Native {
 function Invoke-K6Run {
   param(
     [string[]]$ArgumentList,
-    [string]$SummaryPath
+    [string]$SummaryPath,
+    [string]$ConsoleOutputPath
   )
 
-  & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot "run-k6.ps1") @ArgumentList | Out-Host
+  $effectiveArgs = @($ArgumentList)
+  if (![string]::IsNullOrWhiteSpace($ConsoleOutputPath)) {
+    $effectiveArgs += @("-ConsoleOutputPath", $ConsoleOutputPath)
+  }
+
+  & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot "run-k6.ps1") @effectiveArgs | Out-Host
   $exitCode = $LASTEXITCODE
   $global:LASTEXITCODE = 0
   if ($exitCode -eq 0) {
@@ -297,7 +303,7 @@ function Publish-OutputBundle {
     [hashtable]$FinalPaths
   )
 
-  $publishOrder = @("warmupK6", "postgresReset", "k6", "postgresStats", "metadata")
+  $publishOrder = @("warmupK6", "warmupK6Console", "postgresReset", "k6", "k6Console", "postgresStats", "metadata")
   $backupPaths = @{}
   $publishedKeys = @()
 
@@ -350,7 +356,9 @@ if (!$Force) {
       for ($run = 1; $run -le $Runs; $run++) {
         $prefix = "$DateStamp-$runtimeName-phase4-$Dataset-$Scenario-vu-$vus-run-$run"
         $preflightPaths += Join-Path $rawOutputDir "$prefix-warmup-k6.json"
+        $preflightPaths += Join-Path $rawOutputDir "$prefix-warmup-k6-console.log"
         $preflightPaths += Join-Path $rawOutputDir "$prefix-k6.json"
+        $preflightPaths += Join-Path $rawOutputDir "$prefix-k6-console.log"
         $preflightPaths += Join-Path $rawOutputDir "$prefix-metadata.json"
         $preflightPaths += Join-Path $rawOutputDir "$prefix-postgres-stats.txt"
         $preflightPaths += Join-Path $rawOutputDir "$prefix-postgres-reset.txt"
@@ -466,25 +474,31 @@ foreach ($runtimeName in $selectedRuntimes) {
       for ($run = 1; $run -le $Runs; $run++) {
         $prefix = "$DateStamp-$runtimeName-phase4-$Dataset-$Scenario-vu-$vus-run-$run"
         $warmupK6Path = Join-Path $rawOutputDir "$prefix-warmup-k6.json"
+        $warmupK6ConsolePath = Join-Path $rawOutputDir "$prefix-warmup-k6-console.log"
         $measuredK6Path = Join-Path $rawOutputDir "$prefix-k6.json"
+        $measuredK6ConsolePath = Join-Path $rawOutputDir "$prefix-k6-console.log"
         $metadataPath = Join-Path $rawOutputDir "$prefix-metadata.json"
         $postgresStatsPath = Join-Path $rawOutputDir "$prefix-postgres-stats.txt"
         $postgresResetPath = Join-Path $rawOutputDir "$prefix-postgres-reset.txt"
         $finalPaths = @{
           warmupK6 = $warmupK6Path
+          warmupK6Console = $warmupK6ConsolePath
           k6 = $measuredK6Path
+          k6Console = $measuredK6ConsolePath
           metadata = $metadataPath
           postgresStats = $postgresStatsPath
           postgresReset = $postgresResetPath
         }
 
         if (!$Force) {
-          Assert-NewFiles -Paths @($warmupK6Path, $measuredK6Path, $metadataPath, $postgresStatsPath, $postgresResetPath)
+          Assert-NewFiles -Paths @($warmupK6Path, $warmupK6ConsolePath, $measuredK6Path, $measuredK6ConsolePath, $metadataPath, $postgresStatsPath, $postgresResetPath)
         }
 
         $tempPaths = @{
           warmupK6 = New-TempOutputPath $warmupK6Path
+          warmupK6Console = New-TempOutputPath $warmupK6ConsolePath
           k6 = New-TempOutputPath $measuredK6Path
+          k6Console = New-TempOutputPath $measuredK6ConsolePath
           metadata = New-TempOutputPath $metadataPath
           postgresStats = New-TempOutputPath $postgresStatsPath
           postgresReset = New-TempOutputPath $postgresResetPath
@@ -513,7 +527,7 @@ foreach ($runtimeName in $selectedRuntimes) {
           }
 
           $warmupStartedAt = (Get-Date).ToUniversalTime().ToString("o")
-          $warmupK6ExitCode = Invoke-K6Run -ArgumentList $warmupArgs -SummaryPath $tempPaths.warmupK6
+          $warmupK6ExitCode = Invoke-K6Run -ArgumentList $warmupArgs -SummaryPath $tempPaths.warmupK6 -ConsoleOutputPath $tempPaths.warmupK6Console
           $warmupFinishedAt = (Get-Date).ToUniversalTime().ToString("o")
 
           Invoke-Native -FilePath (Join-Path $PSScriptRoot "capture-postgres-stats.ps1") -ArgumentList @(
@@ -551,7 +565,7 @@ foreach ($runtimeName in $selectedRuntimes) {
           }
 
           $k6StartedAt = (Get-Date).ToUniversalTime().ToString("o")
-          $k6ExitCode = Invoke-K6Run -ArgumentList $measuredArgs -SummaryPath $tempPaths.k6
+          $k6ExitCode = Invoke-K6Run -ArgumentList $measuredArgs -SummaryPath $tempPaths.k6 -ConsoleOutputPath $tempPaths.k6Console
           $k6FinishedAt = (Get-Date).ToUniversalTime().ToString("o")
 
           $rssAfterJson = & (Join-Path $PSScriptRoot "capture-runtime-rss.ps1") `
@@ -584,7 +598,9 @@ foreach ($runtimeName in $selectedRuntimes) {
             poolSettings = $poolSettings
             environment = $environment
             warmupK6Path = ConvertTo-RelativePath $warmupK6Path
+            warmupK6ConsolePath = ConvertTo-RelativePath $warmupK6ConsolePath
             k6Path = ConvertTo-RelativePath $measuredK6Path
+            k6ConsolePath = ConvertTo-RelativePath $measuredK6ConsolePath
             postgresResetPath = ConvertTo-RelativePath $postgresResetPath
             postgresStatsPath = ConvertTo-RelativePath $postgresStatsPath
             gcLogPath = ConvertTo-RelativePath $gcLogPath
