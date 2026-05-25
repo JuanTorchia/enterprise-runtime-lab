@@ -6,5 +6,6 @@ target/
 *.log
 results/
 node_modules/
+docs/internal/
 .worktrees
 .worktrees/
