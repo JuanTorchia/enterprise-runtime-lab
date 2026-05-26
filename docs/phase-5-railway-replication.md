@@ -148,7 +148,7 @@ SHIPMENT_DB_PASSWORD=<password>
 ```text
 /ready
 /shipments/TRK-00000001
-/operations/customer-volume?limit=100
+/operations/customer-volume-summary
 ```
 
 Or run the smoke script from this repository:
