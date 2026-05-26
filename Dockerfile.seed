@@ -1,0 +1,10 @@
+FROM postgres:16-alpine
+
+WORKDIR /seed
+COPY shared/db/migrations ./migrations
+COPY shared/db/seed ./seed
+COPY scripts/docker-seed-db.sh /usr/local/bin/docker-seed-db.sh
+
+RUN chmod +x /usr/local/bin/docker-seed-db.sh
+
+ENTRYPOINT ["docker-seed-db.sh"]

@@ -1,0 +1,5 @@
+pg_stat_statements unavailable
+
+Reason: The pg_stat_statements relation is not available in the shipments database.
+
+Enable pg_stat_statements in the PostgreSQL Docker configuration to capture top query statistics.

@@ -22,7 +22,7 @@ if (!(Test-Path $seed)) {
   throw "Seed file not found: $seed"
 }
 
-docker compose up -d postgres
+docker compose -p enterprise-runtime-lab up -d postgres
 Assert-NativeSuccess "docker compose up"
 docker exec enterprise-runtime-lab-postgres sh -c "until pg_isready -U shipments -d shipments; do sleep 1; done"
 Assert-NativeSuccess "postgres readiness check"
@@ -34,3 +34,5 @@ Get-Content $seed | docker exec -i enterprise-runtime-lab-postgres psql -v ON_ER
 Assert-NativeSuccess "database seed"
 docker exec enterprise-runtime-lab-postgres psql -v ON_ERROR_STOP=1 -U shipments -d shipments -c "SELECT COUNT(*) AS shipments FROM shipment;"
 Assert-NativeSuccess "shipment count query"
+docker exec enterprise-runtime-lab-postgres psql -v ON_ERROR_STOP=1 -U shipments -d shipments -c "SELECT pg_stat_statements_reset();"
+Assert-NativeSuccess "pg_stat_statements usability query"

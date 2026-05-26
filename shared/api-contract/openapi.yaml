@@ -54,6 +54,8 @@ paths:
       responses:
         "202":
           description: Event accepted
+        "400":
+          description: Invalid event payload
         "404":
           description: Shipment not found
   /operations/delayed-shipments:

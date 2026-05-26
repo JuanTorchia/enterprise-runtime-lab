@@ -11,6 +11,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import javax.sql.DataSource;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -69,6 +70,111 @@ class OperationsControllerTest {
     mvc.perform(get("/operations/delayed-shipments?limit=0"))
       .andExpect(status().isBadRequest())
       .andExpect(jsonPath("$.error").value("limit must be between 1 and 500"));
+  }
+
+  @Test
+  void acceptsShipmentEventAndUpdatesSnapshot() throws Exception {
+    mvc.perform(post("/shipments/TRK-00000001/events")
+        .contentType("application/json")
+        .content("""
+          {
+            "type": "DELAYED",
+            "locationCode": "BUE",
+            "occurredAt": "2026-05-23T12:30:00Z"
+          }
+          """))
+      .andExpect(status().isAccepted());
+
+    mvc.perform(get("/shipments/TRK-00000001"))
+      .andExpect(status().isOk())
+      .andExpect(jsonPath("$.status").value("DELAYED"))
+      .andExpect(jsonPath("$.lastEventType").value("DELAYED"))
+      .andExpect(jsonPath("$.lastLocationCode").value("BUE"))
+      .andExpect(jsonPath("$.delayMinutes").value(1470))
+      .andExpect(jsonPath("$.delayed").value(true));
+
+    var eventCount = jdbcTemplate.queryForObject("""
+      SELECT COUNT(*)
+      FROM shipment_event se
+      JOIN shipment s ON s.id = se.shipment_id
+      WHERE s.tracking_id = ?
+        AND se.type = ?
+      """, Integer.class, "TRK-00000001", "DELAYED");
+
+    org.assertj.core.api.Assertions.assertThat(eventCount).isEqualTo(1);
+  }
+
+  @Test
+  void returnsNotFoundForEventOnMissingShipment() throws Exception {
+    mvc.perform(post("/shipments/TRK-404/events")
+        .contentType("application/json")
+        .content("""
+          {
+            "type": "DELAYED",
+            "locationCode": "BUE",
+            "occurredAt": "2026-05-23T12:30:00Z"
+          }
+          """))
+      .andExpect(status().isNotFound());
+  }
+
+  @Test
+  void rejectsInvalidShipmentEventPayload() throws Exception {
+    mvc.perform(post("/shipments/TRK-00000001/events")
+        .contentType("application/json")
+        .content("""
+          {
+            "type": "UNKNOWN",
+            "locationCode": "BUE",
+            "occurredAt": "2026-05-23T12:30:00Z"
+          }
+          """))
+      .andExpect(status().isBadRequest())
+      .andExpect(jsonPath("$.error").value("type is invalid"));
+  }
+
+  @Test
+  void rejectsShipmentEventWithMissingLocationCode() throws Exception {
+    mvc.perform(post("/shipments/TRK-00000001/events")
+        .contentType("application/json")
+        .content("""
+          {
+            "type": "DELAYED",
+            "occurredAt": "2026-05-23T12:30:00Z"
+          }
+          """))
+      .andExpect(status().isBadRequest())
+      .andExpect(jsonPath("$.error").value("locationCode is required"));
+  }
+
+  @Test
+  void rejectsShipmentEventWithUnknownLocationCode() throws Exception {
+    mvc.perform(post("/shipments/TRK-00000001/events")
+        .contentType("application/json")
+        .content("""
+          {
+            "type": "DELAYED",
+            "locationCode": "XXX",
+            "occurredAt": "2026-05-23T12:30:00Z"
+          }
+          """))
+      .andExpect(status().isBadRequest())
+      .andExpect(jsonPath("$.error").value("locationCode does not exist"));
+  }
+
+  @Test
+  void rejectsShipmentEventWithInvalidOccurredAt() throws Exception {
+    mvc.perform(post("/shipments/TRK-00000001/events")
+        .contentType("application/json")
+        .content("""
+          {
+            "type": "DELAYED",
+            "locationCode": "BUE",
+            "occurredAt": "not-an-instant"
+          }
+          """))
+      .andExpect(status().isBadRequest())
+      .andExpect(jsonPath("$.error").value("occurredAt is invalid"));
   }
 
   @Test

@@ -1,0 +1,83 @@
+may 22, 2026 6:56:30 P.�M. com.sun.enterprise.v3.server.CommonClassLoaderServiceImpl findDerbyJars
+INFORMACI�N: Cannot find javadb client jar file, derby jdbc driver will not be available by default: DerbyDB home is not set.
+may 22, 2026 6:56:30 P.�M. com.sun.enterprise.v3.server.SystemTasksImpl postConstruct
+INFORMACI�N: Loaded embedded server named: server
+may 22, 2026 6:56:30 P.�M. org.glassfish.security.services.impl.authorization.AuthorizationServiceImpl initialize
+INFORMACI�N: Authorization Service has successfully initialized.
+may 22, 2026 6:56:31 P.�M. org.hibernate.validator.internal.util.Version <clinit>
+INFO: HV000001: Hibernate Validator 9.1.0.Final
+may 22, 2026 6:56:31 P.�M. org.glassfish.main.boot.embedded.AutoDisposableGlassFish <init>
+INFORMACI�N: Setting system property org.glassfish.embeddable.autoDelete from GlassFish properties, it doesn't match any known property
+may 22, 2026 6:56:32 P.�M. com.sun.enterprise.v3.services.impl.GrizzlyProxy start0
+INFORMACI�N: Grizzly Framework 5.0.1 started in: 67 ms - bound to [/0.0.0.0:18081]
+may 22, 2026 6:56:32 P.�M. com.sun.enterprise.v3.services.impl.GrizzlyService createNetworkProxy
+INFORMACI�N: Network listener https-listener on port 0 disabled per domain.xml
+may 22, 2026 6:56:32 P.�M. com.sun.enterprise.v3.admin.adapter.AdminEndpointDecider setGuiContextRoot
+INFORMACI�N: Admin Console Adapter: context root: /admin
+may 22, 2026 6:56:32 P.�M. com.sun.enterprise.v3.admin.adapter.AdminEndpointDecider setGuiContextRoot
+INFORMACI�N: Admin Console Adapter: context root: /admin
+may 22, 2026 6:56:32 P.�M. com.sun.enterprise.v3.admin.adapter.AdminEndpointDecider setGuiContextRoot
+INFORMACI�N: Admin Console Adapter: context root: /admin
+may 22, 2026 6:56:32 P.�M. com.sun.enterprise.v3.server.AppServerStartup postStartupJob
+INFORMACI�N: GlassFish  (commit: null) startup time: Embedded (7.079 ms), startup services (798 ms), total (7.877 ms)
+may 22, 2026 6:56:33 P.�M. com.sun.enterprise.connectors.jms.util.JmsRaUtil upgradeIfNecessary
+INFORMACI�N: No JMS RA installation RAR found on path <temp>\gfembed12612937797874517931tmp\lib\install\applications\jmsra\imqjmsra.rar. Nothing for upgrade.
+may 22, 2026 6:56:33 P.�M. org.glassfish.admin.mbeanserver.JMXStartupService$JMXConnectorsStarterThread run
+INFORMACI�N: JMXStartupService has disabled JMXConnector system
+may 22, 2026 6:56:34 P.�M. com.sun.enterprise.security.ee.authorization.PolicyLoader loadPolicy
+INFORMACI�N: Loading policy provider org.glassfish.exousia.modules.def.DefaultPolicy.
+may 22, 2026 6:56:34 P.�M. com.sun.enterprise.security.SecurityLifecycle onInitialization
+INFORMACI�N: Entering Security Startup Service.
+may 22, 2026 6:56:34 P.�M. com.sun.enterprise.security.auth.realm.Realm doInstantiate
+INFORMACI�N: Realm [admin-realm] of classtype [com.sun.enterprise.security.auth.realm.file.FileRealm] successfully created.
+may 22, 2026 6:56:34 P.�M. com.sun.enterprise.security.auth.realm.Realm doInstantiate
+INFORMACI�N: Realm [file] of classtype [com.sun.enterprise.security.auth.realm.file.FileRealm] successfully created.
+may 22, 2026 6:56:34 P.�M. com.sun.enterprise.security.auth.realm.Realm doInstantiate
+INFORMACI�N: Realm [certificate] of classtype [com.sun.enterprise.security.auth.realm.certificate.CertificateRealm] successfully created.
+may 22, 2026 6:56:34 P.�M. com.sun.enterprise.security.SecurityLifecycle onInitialization
+INFORMACI�N: Security Service(s) started successfully.
+may 22, 2026 6:56:34 P.�M. com.sun.enterprise.server.logging.ServerLogFileService getCurrentLogFile
+ADVERTENCIA: The GlassFishLogHandler was not found, returning null
+may 22, 2026 6:56:34 P.�M. com.sun.enterprise.web.WebContainer createHttpListener
+INFORMACI�N: Created HTTP listener http-listener on host/port 0.0.0.0:18081
+may 22, 2026 6:56:34 P.�M. jakarta.enterprise.web.vs.server
+GRAVE: Error adding HttpProbes. NetworkListener https-listeners GrizzlyProxy is NULL
+may 22, 2026 6:56:34 P.�M. com.sun.enterprise.web.WebContainer createHosts
+INFORMACI�N: Created virtual server server
+may 22, 2026 6:56:34 P.�M. org.apache.catalina.realm.JAASRealm setContainer
+INFORMACI�N: Setting JAAS app name glassfish-web
+may 22, 2026 6:56:34 P.�M. com.sun.enterprise.web.WebContainer loadSystemDefaultWebModules
+INFORMACI�N: Virtual server server loaded default web module
+may 22, 2026 6:56:35 P.�M. org.glassfish.web.loader.WebappClassLoader close
+INFORMACI�N: close(), this:
+org.glassfish.web.loader.WebappClassLoader@4b4a2fa8[name=embedded-glassfish-0.1.0-SNAPSHOT], urls=[
+file:/<temp>/gfembed12612937797874517931tmp/applications/embedded-glassfish-0.1.0-SNAPSHOT/WEB-INF/classes/
+file:/<temp>/gfembed12612937797874517931tmp/applications/embedded-glassfish-0.1.0-SNAPSHOT/WEB-INF/lib/checker-qual-3.42.0.jar
+file:/<temp>/gfembed12612937797874517931tmp/applications/embedded-glassfish-0.1.0-SNAPSHOT/WEB-INF/lib/HikariCP-5.1.0.jar
+file:/<temp>/gfembed12612937797874517931tmp/applications/embedded-glassfish-0.1.0-SNAPSHOT/WEB-INF/lib/postgresql-42.7.4.jar
+file:/<temp>/gfembed12612937797874517931tmp/applications/embedded-glassfish-0.1.0-SNAPSHOT/WEB-INF/lib/slf4j-api-1.7.36.jar
+file:/<temp>/gfembed12612937797874517931tmp/generated/ejb/embedded-glassfish-0.1.0-SNAPSHOT/
+][delegate=true, context=embedded-glassfish-0.1.0-SNAPSHOT, status=RUNNING, antiJARLocking=false, repositories=RepositoryManager[WEB-INF/classes/], notFound.size=36, pathTimestamps.size=28, resourceEntryCache.size=27]
+may 22, 2026 6:56:35 P.�M. org.jboss.weld.bootstrap.WeldStartup <clinit>
+INFO: WELD-000900: 6.0.4 (Final)
+may 22, 2026 6:56:35 P.�M. org.glassfish.weld.WeldDeployer enable
+INFORMACI�N: Enabling Weld for ApplicationInfo[name=embedded-glassfish-0.1.0-SNAPSHOT]
+may 22, 2026 6:56:36 P.�M. org.jboss.weld.event.ExtensionObserverMethodImpl checkRequiredTypeAnnotations
+INFO: WELD-000411: Observer method [BackedAnnotatedMethod] public org.glassfish.jersey.ext.cdi1x.internal.ProcessAllAnnotatedTypes.processAnnotatedType(@Observes ProcessAnnotatedType<?>, BeanManager) receives events for all annotated types. Consider restricting events using @WithAnnotations or a generic type with bounds.
+may 22, 2026 6:56:37 P.�M. org.glassfish.soteria.servlet.SamRegistrationInstaller onStartup
+INFORMACI�N: Initializing Soteria null for context ''
+may 22, 2026 6:56:37 P.�M. com.sun.enterprise.web.WebApplication start
+INFORMACI�N: Loading application [embedded-glassfish-0.1.0-SNAPSHOT] at [/]
+may 22, 2026 6:56:37 P.�M. org.glassfish.deployment.admin.DeployCommand execute
+INFORMACI�N: embedded-glassfish-0.1.0-SNAPSHOT was successfully deployed in 4.490 milliseconds.
+may 22, 2026 6:56:37 P.�M. org.glassfish.runnablejar.UberMain executeCommandFromString
+INFORMACI�N: SUCCESS: PlainTextActionReporterSUCCESSDescription: deploy AdminCommandApplication deployed with name embedded-glassfish-0.1.0-SNAPSHOT.
+    [name=embedded-glassfish-0.1.0-SNAPSHOT
+
+may 22, 2026 6:56:37 P.�M. org.glassfish.runnablejar.UberMain run
+INFORMACI�N: Application embedded-glassfish-0.1.0-SNAPSHOT.war deployed at context root "/"
+may 22, 2026 6:56:37 P.�M. com.sun.web.security.RealmAdapter getAppContextID
+ADVERTENCIA: Context path from ServletContext:  differs from path from bundle: /
+SLF4J: Failed to load class "org.slf4j.impl.StaticLoggerBinder".
+SLF4J: Defaulting to no-operation (NOP) logger implementation
+SLF4J: See http://www.slf4j.org/codes.html#StaticLoggerBinder for further details.

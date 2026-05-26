@@ -13,8 +13,7 @@ export const options = {
 
 const baseUrl = __ENV.BASE_URL || "http://localhost:8080";
 
-// Temporary until event ingestion is implemented; do not count expected not-implemented statuses as failed requests.
-http.setResponseCallback(http.expectedStatuses({ min: 200, max: 399 }, 404, 405, 501));
+http.setResponseCallback(http.expectedStatuses({ min: 200, max: 399 }));
 
 export default function () {
   const body = JSON.stringify({
@@ -26,7 +25,7 @@ export default function () {
     headers: { "Content-Type": "application/json" },
   });
   check(response, {
-    "accepted or not implemented": (r) => r.status === 202 || r.status === 404 || r.status === 405 || r.status === 501,
+    "event is accepted": (r) => r.status === 202,
   });
   sleep(0.2);
 }

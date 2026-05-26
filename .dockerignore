@@ -1,0 +1,12 @@
+.git
+.idea
+.vscode
+.worktrees
+target
+**/target
+node_modules
+results
+shared/report/raw
+shared/report/replications
+*.log
+.env

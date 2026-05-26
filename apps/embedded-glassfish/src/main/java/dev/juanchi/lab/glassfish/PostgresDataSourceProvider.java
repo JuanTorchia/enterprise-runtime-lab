@@ -44,6 +44,9 @@ public class PostgresDataSourceProvider {
     config.setPassword(configValue("shipment.db.password", "SHIPMENT_DB_PASSWORD", DEFAULT_PASSWORD));
     config.setMaximumPoolSize(integerConfigValue("shipment.db.pool.max", "SHIPMENT_DB_POOL_MAX", 10));
     config.setMinimumIdle(integerConfigValue("shipment.db.pool.minIdle", "SHIPMENT_DB_POOL_MIN_IDLE", 2));
+    config.setConnectionTimeout(longConfigValue("shipment.db.pool.connectionTimeoutMs", "SHIPMENT_DB_POOL_CONNECTION_TIMEOUT_MS", 30000));
+    config.setIdleTimeout(longConfigValue("shipment.db.pool.idleTimeoutMs", "SHIPMENT_DB_POOL_IDLE_TIMEOUT_MS", 600000));
+    config.setMaxLifetime(longConfigValue("shipment.db.pool.maxLifetimeMs", "SHIPMENT_DB_POOL_MAX_LIFETIME_MS", 1800000));
     config.setPoolName("shipment-glassfish-pool");
     return config;
   }
@@ -54,6 +57,15 @@ public class PostgresDataSourceProvider {
       return Integer.parseInt(rawValue);
     } catch (NumberFormatException exception) {
       throw new IllegalArgumentException("Invalid integer configuration for " + propertyName + ": " + rawValue, exception);
+    }
+  }
+
+  private static long longConfigValue(String propertyName, String envName, long defaultValue) {
+    var rawValue = configValue(propertyName, envName, Long.toString(defaultValue));
+    try {
+      return Long.parseLong(rawValue);
+    } catch (NumberFormatException exception) {
+      throw new IllegalArgumentException("Invalid long configuration for " + propertyName + ": " + rawValue, exception);
     }
   }
 
