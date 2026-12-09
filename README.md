@@ -1,6 +1,10 @@
 # Enterprise Runtime Lab
 
+[![CI](https://github.com/JuanTorchia/enterprise-runtime-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/JuanTorchia/enterprise-runtime-lab/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 Reproducible JVM runtime lab for comparing Spring Boot, Embedded GlassFish, and Payara Micro on the same shipment intelligence workload.
+
+**Result:** all three runtimes implement the same contract and can be compared from the versioned report and Compose topology. Start with the [runtime quickstart](examples/README.md).
 
 ## Phase 1 Scope
 

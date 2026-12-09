@@ -1,0 +1,12 @@
+name: Question
+description: Ask about setup, results, or methodology.
+title: "[Question]: "
+labels: [question, needs-triage]
+body:
+  - type: textarea
+    id: question
+    attributes:
+      label: Question
+      description: Include the README section and commands you already tried.
+    validations:
+      required: true
